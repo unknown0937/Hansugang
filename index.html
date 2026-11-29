@@ -590,6 +590,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @keyframes blinkY{0%,100%{background:var(--kk-yellow);box-shadow:0 0 0 0 rgba(254,229,0,.7)}50%{background:#fff8a6;box-shadow:0 0 0 .5em rgba(254,229,0,0)}}
 .kfield{flex:1;min-width:0;width:100%;background:#2c2c2c;border:0;outline:none;border-radius:1.2em;padding:.55em .9em;font:inherit;font-size:.88em;color:#fff;user-select:text;-webkit-user-select:text}
 .kfield::placeholder{color:#8a8a8a}
+.kr-bottom.locked .kfield,.kr-bottom.locked .ksend,.kr-bottom.locked .kplus{opacity:.35;pointer-events:none}
 .kfield:focus{box-shadow:0 0 0 1.5px rgba(254,229,0,.5)}
 .ksend{flex:none;width:2.1em;height:2.1em;border-radius:50%;background:var(--kk-yellow);display:flex;align-items:center;justify-content:center}
 .ksend svg{width:1.05em;height:1.05em;fill:#3a1d1d}
@@ -1372,6 +1373,7 @@ function renderKBottom(animChoice) {
   box.innerHTML = `${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
    <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><input id="kIn" class="kfield" type="text" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="메시지 입력"><button type="button" class="ksend" data-act="kSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></div>`;
   const inp = $("#kIn"); inp.value = val; inp.readOnly = !!prefill; inp.classList.toggle("pre", !!prefill);
+  const locked = isP && S.openPhase; inp.disabled = locked; box.classList.toggle("locked", locked);
   const sb = box.querySelector(".ksend"); if (sb) sb.classList.toggle("blink", !!prefill);
   if (hadFocus && !prefill) inp.focus();
 }
@@ -1648,6 +1650,7 @@ function acceptCall() { clearTimeout(CALL.ringT); buzz(false); startActive(); }
 function dial(name) {
   if (name !== DATA.partner.name) { toast("통화 연결이 되지 않아요"); return; }
   if (CALL.state) return;
+  if (S.openPhase) { toast("수강이 카톡부터 읽어보세요"); return; }
   clearTimeout(S.callbackTimer); S.callbackTimer = null;
   CALL.incoming = false;
   CALL.state = "dialing"; CALL.prev = { view: S.view, params: S.params }; updateOffBtn();
@@ -1774,9 +1777,10 @@ async function partnerSays_(lines, firstDelay = 0, roomId = DATA.partner.kakao) 
 }
 async function maybeFlow1() {
   if (S.flow1 || S.hadCall) return;
-  S.flow1 = true;
+  S.flow1 = true; S.openPhase = true;
+  if (inView("kRoom", DATA.partner.kakao)) renderKBottom();
   await partnerSays(DATA.script.open, 1000);
-  S.choiceOpen = true;
+  S.openPhase = false; S.choiceOpen = true;
   if (inView("kRoom", DATA.partner.kakao)) renderKBottom(true);
   else {/* 방을 나가 있으면 다시 들어왔을 때 선택지가 보여요 */}
 }
@@ -1908,6 +1912,7 @@ function chatReply(text) {
 }
 function sendKakao() {
   const inp = $("#kIn"); if (!inp) return;
+  if (inp.disabled) return;
   const text = inp.value.trim(); if (!text) return;
   inp.value = "";
   const id = S.params.id;
