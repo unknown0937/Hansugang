@@ -729,7 +729,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @keyframes trailFade{to{opacity:0}}
 
 /* 엔딩 */
-.ending{position:absolute;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;animation:fadeIn 1.6s ease both}
+.ending{position:absolute;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}
 .ending .wall{filter:blur(3px) brightness(.32);transform:scale(1.05)}
 .end-in{position:relative;z-index:2;text-align:center;padding:0 var(--gx);display:flex;flex-direction:column;align-items:center;gap:1.1em;animation:rise 1.4s .9s both}
 .end-in b{font-size:2.6em;font-weight:900;letter-spacing:.32em;margin-right:-.32em}
@@ -1827,8 +1827,9 @@ function ringEnding() {
 function showEnding() {
   S.ended = true; clearTimeout(S.callbackTimer); clearTimeout(S.noLocTimer);
   const E = DATA.script.ending;
-  overlay(`<div class="ending"><div class="wall" style="background-image:url('${wallpaper()}')"></div><div class="end-in"><b>${esc(E.title)}</b><p>${esc(fill(E.text))}</p><button type="button" data-act="restart">${esc(E.button)}</button></div></div>`);
+  overlay(`<div class="ending"><div class="end-in"><b>${esc(E.title)}</b><p>${esc(fill(E.text))}</p><button type="button" data-act="restart">${esc(E.button)}</button></div></div>`);
   $("#homebar").hidden = true; $("#offBtn").hidden = true; setGuide("");
+  showOnly(); $("#status").hidden = true; L.call.hidden = true;
 }
 
 /* 차단 중에도 문자는 계속 온다 */
