@@ -200,8 +200,8 @@ const DATA = {
     missSec: 7, callbackSec: 20, noLocSec: 3,   // missSec = 수강이 전화가 울리다 끊기기까지 (초)
     arriveSec: 300,                      // 위치를 보낸 뒤 수강이 마지막 전화가 오기까지 (초, 300 = 5분 · 그동안 자유롭게 카톡 가능)
     skipMin: 0,                          // 마지막 전화 때 시계를 더 넘기고 싶으면 분 단위로 (0 = 실제로 흐른 5분 그대로)
-    pauseMin: 1.4, pauseMax: 2.6,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
-    typeBase: 0.7, typePerChar: 0.08, typeMax: 3,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
+    pauseMin: 2.5, pauseMax: 4,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
+    typeBase: 1, typePerChar: 0.1, typeMax: 4,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
     lineBase: 1.8, linePerChar: 0.1, lineMax: 5     // 통화 대사가 화면에 머무는 시간 = 기본 + 글자수×글자당 (최대, 초)
   },
   /* 대사 앞에 [4초] 처럼 쓰면 그 메시지 전에 4초 동안 아무것도 안 치고 멈췄다가 보내요 */
