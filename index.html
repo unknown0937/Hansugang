@@ -218,7 +218,7 @@ const DATA = {
     callsWhileBlocked: [35, 85],
     smsWhileBlocked: { everySec: 25, lines: ["카톡 읽으라고", "{호칭}", "차단 풀어", "읽을 때까지 계속 보낸다", "카톡 읽어"] },
     /* 수강이 카톡방을 처음 열면 */
-    open: ["읽었네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가기만 해봐", "어제 건 내가 잘못했어 됐어??", "[3초]아니 이게 아니라", "진짜 잘못했어"],
+    open: ["드디어 해제했네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가기만 해봐", "어제 건 내가 잘못했어 됐어??", "[3초]아니 이게 아니라", "진짜 잘못했어"],
     choices: ["…손은 괜찮아?", "(아무말도 하지 않는다)"],
     /* 선택지마다 다른 답 (위 choices 순서대로) */
     afterChoice: [
@@ -1832,7 +1832,7 @@ async function unblock() {
   S.blocked = false; S.haramCTA = false;
   [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => { if (r && r.held) { r.msgs = r.msgs.concat(r.held); r.unread += r.heldUnread; r.held = null; r.lastSeq = 1e13 + (++S.seq); } });
   S.calls.forEach(c => { c.blocked = false; });
-  const items = floodItems();
+  const items = floodItems().filter(x => x.app === "kakao");
   if (S.view && S.view !== "home") render(false); else renderHome();
   toast("차단을 해제했어요");
   if (!items.length) return;
