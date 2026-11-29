@@ -951,7 +951,8 @@ const S = {
 };
 function buildRooms(src) {
   return src.map((r, i) => {
-    const room = { id: r.id, name: r.name, group: !!r.group, members: r.members || 0, avatar: r.avatar || "", unread: r.unread || 0, msgs: [], lastSeq: 1000 - i, hue: (i * 67 + 20) % 360 };
+    const room = { id: r.id, name: r.name, group: !!r.group, members: r.members || 0, avatar: r.avatar || "", unread: r.unread || 0, msgs: [], lastSeq: 1000 - i, hue: (i * 67 + 20) % 360,
+      quiet: r.id !== DATA.partner.kakao && r.id !== DATA.partner.sms };  // quiet = 오래된 안 읽음: 배지만, 잠금화면 알림엔 안 나옴
     let date = null;
     r.msgs.forEach(m => {
       if (m.date) { date = m.date; room.msgs.push({ id: "m" + (++S.mid), sep: true, date: m.date }); return; }
@@ -963,7 +964,7 @@ function buildRooms(src) {
 function initState() {
   S.kakao = buildRooms(DATA.kakao);
   S.sms = buildRooms(DATA.sms);
-  S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed" }));
+  S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed", quiet: c.name !== DATA.partner.name }));
   S.memos = JSON.parse(JSON.stringify(DATA.memos));
   S.recent = [...DATA.naver.recent];
   S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today };
@@ -1025,11 +1026,11 @@ function renderLock(empty) {
 }
 function unreadGroups() {
   const g = [], P = DATA.partner;
-  S.kakao.forEach(r => { if (r.unread > 0) { const m = lastOther(r) || {}; g.push({ app: "kakao", id: r.id, title: r.group ? `${r.name} (${r.members})` : r.name, text: (r.group ? m.from + ": " : "") + preview(m), count: r.unread, t: m.t, pri: r.id === P.kakao ? 3 : 0 }); } });
+  S.kakao.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "kakao", id: r.id, title: r.group ? `${r.name} (${r.members})` : r.name, text: (r.group ? m.from + ": " : "") + preview(m), count: r.unread, t: m.t, pri: r.id === P.kakao ? 3 : 0 }); } });
   const byName = {};
-  S.calls.forEach(c => { if (c.type === "missed" && c.unread) { const k = byName[c.name] || (byName[c.name] = { app: "call", id: c.name, title: c.name, count: 0, t: "", pri: c.name === P.name ? 2 : 0 }); k.count += c.count; const last = c.times ? c.times[c.times.length - 1] : ""; if (last > k.t) k.t = last; } });
+  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet) { const k = byName[c.name] || (byName[c.name] = { app: "call", id: c.name, title: c.name, count: 0, t: "", pri: c.name === P.name ? 2 : 0 }); k.count += c.count; const last = c.times ? c.times[c.times.length - 1] : ""; if (last > k.t) k.t = last; } });
   Object.values(byName).forEach(k => { k.text = `부재중 전화 ${k.count}건`; g.push(k); });
-  S.sms.forEach(r => { if (r.unread > 0) { const m = lastOther(r) || {}; g.push({ app: "sms", id: r.id, title: r.name, text: preview(m), count: r.unread, t: m.t, pri: r.id === P.sms ? 1 : 0 }); } });
+  S.sms.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "sms", id: r.id, title: r.name, text: preview(m), count: r.unread, t: m.t, pri: r.id === P.sms ? 1 : 0 }); } });
   return g.sort((a, b) => b.pri - a.pri || String(b.t).localeCompare(String(a.t)));
 }
 function lockCard(n, extra = "") {
@@ -1048,9 +1049,9 @@ function renderLockSum(anim, freshId) {
 function floodItems() {
   const items = [];
   const push = (app, title, text, t) => items.push({ app, title, text, t, count: 1 });
-  S.kakao.forEach(r => { let n = r.unread; const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-n).forEach(m => push("kakao", r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m), m.t)); });
-  S.sms.forEach(r => { const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-r.unread).forEach(m => push("sms", r.name, preview(m), m.t)); });
-  S.calls.forEach(c => { if (c.type === "missed" && c.unread) (c.times || []).forEach(t => push("call", c.name, "부재중 전화", t)); });
+  S.kakao.forEach(r => { if (r.quiet || !r.unread) return; let n = r.unread; const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-n).forEach(m => push("kakao", r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m), m.t)); });
+  S.sms.forEach(r => { if (r.quiet || !r.unread) return; const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-r.unread).forEach(m => push("sms", r.name, preview(m), m.t)); });
+  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet) (c.times || []).forEach(t => push("call", c.name, "부재중 전화", t)); });
   return items.sort((a, b) => String(a.t).localeCompare(String(b.t)));
 }
 let buzzTimer = null, buzzAmp = 0;
@@ -1229,7 +1230,7 @@ function addKakao(roomId, msg, opts = {}) {
   const hasToday = r.msgs.some(m => m.sep && m.date === todayFull);
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: todayFull });
   const m = { id: "m" + (++S.mid), date: todayFull, t: nowStr(), me: !!msg.me, from: msg.me ? "" : (msg.from || r.name), text: msg.text || "", loc: !!msg.loc };
-  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq);
+  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq); r.quiet = false;
   if (inView("kRoom", roomId)) { renderKMsgs(r, m.id); }
   else if (!m.me) { r.unread++; notify("kakao", roomId, r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m)); }
   if (inView("kakao")) render(false);
@@ -1241,7 +1242,7 @@ function addSms(roomId, msg, name) {
   const hasToday = r.msgs.some(m => m.sep && /^오늘/.test(m.date));
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: "오늘 " + ampm(nowStr()) });
   const m = { id: "m" + (++S.mid), date: "오늘", t: nowStr(), me: !!msg.me, from: r.name, text: msg.text };
-  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq);
+  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq); r.quiet = false;
   if (inView("sRoom", roomId)) renderSMsgs(r, m.id);
   else if (!m.me) { r.unread++; notify("sms", roomId, r.name, preview(m)); }
   if (inView("sms")) render(false);
