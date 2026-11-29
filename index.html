@@ -74,7 +74,7 @@ const DATA = {
       { t: "12:06", text: "어디야" },
       { t: "12:06", text: "씨발 전화 좀 받아" },
       { t: "14:30", text: "지은이한테 물어봤는데 모른대" },
-      { t: "16:41", text: "{호칭} 제발 한 번만 봐줘" }
+      { t: "16:41", text: "{호칭} 읽어. 읽기만 하라고" }
     ]},
     { id: "friends", name: "우리끼리", group: true, members: 3, unread: 4, msgs: [
       { date: "2026년 11월 28일 토요일" },
@@ -107,7 +107,7 @@ const DATA = {
       { t: "23:03", text: "그래서 나오라고" },
       { date: "오늘 오전 11:02" },
       { t: "11:02", text: "카톡 안 보면 문자라도 봐" },
-      { t: "16:30", text: "전화 한 번만 받아줘" }
+      { t: "16:30", text: "전화 받아" }
     ]},
     { id: "doyun", name: "010-4821-7730", unread: 3, msgs: [
       { date: "오늘 오후 3:47" },
@@ -222,7 +222,7 @@ const DATA = {
     tearLine: "그게 맞은 데보다 더 아팠어.",
     plead: ["잠깐. 끊지 마.", "끊지 말라고 씨발…", "…미안. 보고 싶어. 그 말 하려고 전화한 거야."],
     missed: ["왜 안 받아", "[3.5초]씨발", "아니 미안 너한테 한 거 아니야", "…그래. 바로 받기 싫겠지", "기다릴게", "근데 오래는 못 기다려. 나 지금 좀 이상해"],
-    callback: ["{호칭}", "[3초]한 번만 걸어줘", "목소리만 들으면 돼. 진짜 미치겠다고"],
+    callback: ["{호칭}", "[3초]전화 걸어", "안 걸면 서울 다 뒤져서라도 찾아낸다"],
     locRequest: ["위치 보내", "[2.5초]아니 보내줘. 부탁이야", "화내도 돼. 얼굴 보고 화내"],
     noLoc: ["…", "[3초]싫으면 안 보내도 돼", "근데 밖이면 춥잖아. 씨발 그게 걱정돼서 그래"],
     locAfter: ["한강이네", "[3초]…하필 한강이냐. 내 이름 부르고 싶었냐", "거기서 움직이지 마. 지금 간다", "꽃 먼저 도착할 거야. 받아"],
@@ -317,21 +317,21 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .lk-lock{display:block;margin:0 auto .3em;width:1em;height:1em;fill:#fff;opacity:.9}
 .lk-date{font-size:1.08em;font-weight:500;opacity:.92}
 .lk-time{font-size:5.6em;font-weight:700;line-height:1;letter-spacing:-.02em;margin-top:.02em;font-variant-numeric:tabular-nums}
-.lk-list{position:absolute;left:.75em;right:.75em;top:15.2em;bottom:6.4em;z-index:2;display:flex;flex-direction:column;gap:.45em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
-.lk-card{flex:none;border-radius:1.25em;background:rgba(36,36,40,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:.72em .9em;display:flex;gap:.7em;align-items:flex-start;text-align:left;width:100%;position:relative}
-.lk-card .ai{flex:none;width:2.2em;height:2.2em;border-radius:.55em;overflow:hidden}
+.lk-list{position:absolute;left:.75em;right:.75em;top:54%;bottom:6em;z-index:2;display:flex;flex-direction:column;gap:.45em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.lk-card{flex:none;border-radius:1.25em;background:rgba(36,36,40,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:.55em .8em;display:flex;gap:.65em;align-items:center;text-align:left;width:100%;position:relative}
+.lk-card .ai{flex:none;width:1.95em;height:1.95em;border-radius:.55em;overflow:hidden}
 .lk-card .tx{flex:1;min-width:0}
 .lk-card .h{display:flex;justify-content:space-between;gap:.5em;font-size:.86em}
 .lk-card .h b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lk-card .h span{color:var(--l2);flex:none;font-size:.92em}
-.lk-card .b{font-size:.86em;color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.08em;line-height:1.38}
+.lk-card .b{font-size:.86em;color:rgba(255,255,255,.88);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-top:.02em;line-height:1.35}
 .lk-card.drop{animation:drop .42s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes drop{from{opacity:0;max-height:0;transform:translateY(-1.6em) scale(.94);padding-top:0;padding-bottom:0;margin-top:-.45em}to{opacity:1;max-height:7em;transform:none}}
-.lk-stack{position:relative;padding-bottom:.55em}
-.lk-stack::before,.lk-stack::after{content:"";position:absolute;left:.7em;right:.7em;bottom:.2em;height:1em;border-radius:0 0 1em 1em;background:rgba(36,36,40,.55);z-index:-1}
+.lk-stack{position:relative;padding-bottom:.42em}
+.lk-stack::before,.lk-stack::after{content:"";position:absolute;left:.7em;right:.7em;bottom:.2em;height:.8em;border-radius:0 0 1em 1em;background:rgba(36,36,40,.55);z-index:-1}
 .lk-stack::after{left:1.4em;right:1.4em;bottom:-.12em;background:rgba(36,36,40,.35)}
 .lk-stack.single::before,.lk-stack.single::after{display:none}
-.lk-sum{position:absolute;left:.75em;right:.75em;bottom:6.4em;z-index:2;display:flex;flex-direction:column;gap:.55em;max-height:calc(100% - 22em);overflow-y:auto;scrollbar-width:none}
+.lk-sum{position:absolute;left:.75em;right:.75em;bottom:5.9em;z-index:2;display:flex;flex-direction:column;gap:.35em;max-height:46%;overflow-y:auto;scrollbar-width:none}
 .lk-sum::-webkit-scrollbar{display:none}
 .lk-more{align-self:center;font-size:.8em;font-weight:500;padding:.45em 1.1em;border-radius:2em;background:rgba(36,36,40,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(255,255,255,.9)}
 .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
@@ -1034,8 +1034,7 @@ function unreadGroups() {
   return g.sort((a, b) => b.pri - a.pri || String(b.t).localeCompare(String(a.t)));
 }
 function lockCard(n, extra = "") {
-  const appName = { kakao: "카카오톡", sms: "메시지", call: "전화" }[n.app];
-  return `<button type="button" class="lk-card ${extra}" data-act="lockOpen" data-app="${n.app}" data-id="${esc(n.id)}"><div class="ai">${miniIcon(n.app)}</div><div class="tx"><div class="h"><b>${esc(n.title)}</b><span>${n.count > 1 ? "+" + (n.count - 1) + " · " : ""}${n.t ? ampm(n.t).replace(/^오[전후] /, "") : "지금"}</span></div><div class="b">${esc(n.text)}</div><div style="font-size:.7em;color:var(--l2);margin-top:.15em">${appName}</div></div></button>`;
+  return `<button type="button" class="lk-card ${extra}" data-act="lockOpen" data-app="${n.app}" data-id="${esc(n.id)}"><div class="ai">${miniIcon(n.app)}</div><div class="tx"><div class="h"><b>${esc(n.title)}</b><span>${n.count > 1 ? "+" + (n.count - 1) + " · " : ""}${n.t ? ampm(n.t).replace(/^오[전후] /, "") : "지금"}</span></div><div class="b">${esc(n.text)}</div></div></button>`;
 }
 function renderLockSum(anim, freshId) {
   const box = $("#lkSum"); if (!box) return;
