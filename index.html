@@ -200,7 +200,8 @@ const DATA = {
   timing: {
     missSec: 3, callbackSec: 20, noLocSec: 3,
     pauseMin: 1.4, pauseMax: 2.6,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
-    typeBase: 0.7, typePerChar: 0.08, typeMax: 3   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대)
+    typeBase: 0.7, typePerChar: 0.08, typeMax: 3,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
+    lineBase: 1.8, linePerChar: 0.1, lineMax: 5     // 통화 대사가 화면에 머무는 시간 = 기본 + 글자수×글자당 (최대, 초)
   },
   /* 대사 앞에 [4초] 처럼 쓰면 그 메시지 전에 4초 동안 아무것도 안 치고 멈췄다가 보내요 */
   script: {
@@ -1487,14 +1488,14 @@ function startActive() {
   S.hadCall = true; S.flow1 = true;
   CALL.kind = S.locShared ? "second" : "first";
   CALL.state = "active"; CALL.i = -1; CALL.plead = -1; CALL.lock = false; CALL.t0 = Date.now();
-  callShell(`<div class="call-in" data-act="callTap" style="cursor:pointer"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub" id="callTime">00:00</div>
-    <div class="call-line" id="callLine"></div><div class="call-tap" id="callTapHint">화면을 누르면 다음 말이 들려요</div></div>
+  callShell(`<div class="call-in"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub" id="callTime">00:00</div>
+    <div class="call-line" id="callLine"></div><div class="call-tap" id="callTapHint"></div></div>
    <div class="cgrid"><i><b>${IC.mute}</b>소리 끔</i><i><b>${IC.keypad}</b>키패드</i><i><b>${IC.speaker}</b>스피커</i><i><b>${IC.addc}</b>통화 추가</i><i><b>${IC.video}</b>FaceTime</i><i><b>${IC.contact}</b>연락처</i></div>
    <button type="button" class="cend dim" id="cEnd" data-act="callEnd" aria-label="통화 종료">${IC.phone}</button>`);
-  setGuide("화면을 눌러 통화를 이어가세요");
+  setGuide("통화 중… 수강이 말을 들어보세요");
   clearInterval(CALL.timer);
   CALL.timer = setInterval(() => { const s = Math.floor((Date.now() - CALL.t0) / 1000); const el = $("#callTime"); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 500);
-  setTimeout(callAdvance, 700);
+  clearTimeout(CALL.autoT); CALL.autoT = setTimeout(callAdvance, 900);
 }
 function callLines() { return CALL.kind === "second" ? DATA.script.call2 : DATA.script.call1; }
 function showLine(text, plead) {
@@ -1520,6 +1521,11 @@ async function callAdvance() {
   }
   CALL.i++;
   showLine(next);
+  if (CALL.i < lines.length - 1) {
+    const T = DATA.timing;
+    clearTimeout(CALL.autoT);
+    CALL.autoT = setTimeout(callAdvance, Math.min(T.lineMax, T.lineBase + fill(next).length * T.linePerChar) * 1000);
+  }
   if (CALL.i === lines.length - 1) {
     const e = $("#cEnd"); if (e) { e.classList.remove("dim"); e.classList.add("ready"); }
     const h = $("#callTapHint"); if (h) h.textContent = "이제 통화를 끊을 수 있어요";
@@ -1544,7 +1550,7 @@ function callEnd() {
 }
 function finishCall() {
   const kind = CALL.kind, secs = Math.floor((Date.now() - CALL.t0) / 1000);
-  clearInterval(CALL.timer);
+  clearInterval(CALL.timer); clearTimeout(CALL.autoT);
   CALL.state = null; L.call.hidden = true; L.call.innerHTML = ""; $("#homebar").hidden = false;
   S.calls.unshift({ id: "c" + Date.now(), name: DATA.partner.name, type: CALL.incoming ? "in" : "out", when: ampm(nowStr()), dur: secs >= 60 ? `${Math.floor(secs / 60)}분 ${secs % 60}초` : `${secs}초`, count: 1 });
   updateOffBtn();
@@ -1669,7 +1675,6 @@ screenEl.addEventListener("click", e => {
     dial() { dial(d.name); },
     callAccept() { acceptCall(); },
     callDecline() { missCall(); },
-    callTap() { callAdvance(); },
     callEnd() { callEnd(); },
     memo() { open("memo"); },
     memoOpen() { open("memoView", { i: +d.i }); },
@@ -1701,7 +1706,7 @@ document.addEventListener("keydown", e => {
   if (S.screen === "pin") {
     if (/^[0-9]$/.test(e.key)) pinPress(e.key);
     else if (e.key === "Backspace" && S.pin.length) { S.pin = S.pin.slice(0, -1); pinDots(); }
-  } else if (CALL.state === "active" && (e.key === " " || e.key === "Enter")) { e.preventDefault(); callAdvance(); }
+  }
 });
 
 /* ───────── 이름 입력 ───────── */
