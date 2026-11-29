@@ -1075,6 +1075,11 @@ function initState() {
       r.held = r.msgs.slice(cut); r.heldUnread = r.unread; r.msgs = r.msgs.slice(0, cut); r.unread = 0;
     });
   }
+  // 목록 순서: 마지막 메시지가 최근인 방이 위로
+  const ord = r => { const m = lastMsg(r); if (!m) return 0; const d = m.date || ""; let mo = TODAY.getMonth() + 1, da = TODAY.getDate(), y = TODAY.getFullYear();
+    const mm = /(?:(\d{4})년 )?(\d+)월 (\d+)일/.exec(d); if (mm && !/^오늘/.test(d)) { y = +(mm[1] || y); mo = +mm[2]; da = +mm[3]; }
+    const [h, mi] = (m.t || "0:0").split(":").map(Number); return ((y * 100 + mo) * 100 + da) * 10000 + h * 100 + mi; };
+  S.kakao.concat(S.sms).forEach(r => { r.lastSeq = ord(r); });
   S.memos = JSON.parse(JSON.stringify(DATA.memos));
   S.recent = [...DATA.naver.recent];
   S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today };
@@ -1347,7 +1352,7 @@ function addKakao(roomId, msg, opts = {}) {
   const hasToday = r.msgs.some(m => m.sep && m.date === todayFull);
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: todayFull });
   const m = { id: "m" + (++S.mid), date: todayFull, t: nowStr(), me: !!msg.me, from: msg.me ? "" : (msg.from || r.name), text: msg.text || "", loc: !!msg.loc };
-  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq); r.quiet = false;
+  r.msgs.push(m); r.lastSeq = 1e13 + (++S.seq); r.quiet = false;
   if (inView("kRoom", roomId)) { renderKMsgs(r, m.id); }
   else if (!m.me) { r.unread++; notify("kakao", roomId, r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m)); }
   if (inView("kakao")) render(false);
@@ -1359,7 +1364,7 @@ function addSms(roomId, msg, name) {
   const hasToday = r.msgs.some(m => m.sep && /^오늘/.test(m.date));
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: "오늘 " + ampm(nowStr()) });
   const m = { id: "m" + (++S.mid), date: "오늘", t: nowStr(), me: !!msg.me, from: r.name, text: msg.text };
-  r.msgs.push(m); r.lastSeq = 100000 + (++S.seq); r.quiet = false;
+  r.msgs.push(m); r.lastSeq = 1e13 + (++S.seq); r.quiet = false;
   if (inView("sRoom", roomId)) renderSMsgs(r, m.id);
   else if (!m.me) { r.unread++; notify("sms", roomId, r.name, preview(m)); }
   if (inView("sms")) render(false);
@@ -1825,7 +1830,7 @@ function askUnblock() {
 async function unblock() {
   if (!S.blocked) return;
   S.blocked = false; S.haramCTA = false;
-  [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => { if (r && r.held) { r.msgs = r.msgs.concat(r.held); r.unread += r.heldUnread; r.held = null; r.lastSeq = 100000 + (++S.seq); } });
+  [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => { if (r && r.held) { r.msgs = r.msgs.concat(r.held); r.unread += r.heldUnread; r.held = null; r.lastSeq = 1e13 + (++S.seq); } });
   S.calls.forEach(c => { c.blocked = false; });
   const items = floodItems();
   if (S.view && S.view !== "home") render(false); else renderHome();
