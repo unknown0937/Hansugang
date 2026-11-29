@@ -42,7 +42,7 @@ const DATA = {
 
   /* ───── 카톡 ───── */
   kakao: [
-    { id: "sugang", name: "한수강", avatar: "profile_sugang", unread: 12, msgs: [
+    { id: "sugang", name: "한수강", avatar: "profile_sugang", unread: 11, msgs: [
       { date: "2026년 9월 11일 금요일" },
       { t: "21:02", text: "야 오늘 6개월이래" },
       { t: "21:02", text: "문 앞에 뭐 놔뒀어" },
@@ -55,7 +55,7 @@ const DATA = {
       { t: "23:12", me: true, text: "아직 지구대야?" },
       { t: "23:12", me: true, text: "끝나면 연락해" },
       { t: "23:40", text: "끝났어 아빠 변호사 왔어" },
-      { t: "23:41", text: "걔가 먼저 너 건드렸잖아" },
+      { t: "23:41", text: "걔가 너 갖고 지껄였잖아" },
       { t: "23:44", me: true, text: "그래서 또 때렸어? 사람을?" },
       { t: "23:44", me: true, text: "링 밖에서 주먹 쓰지 말라고 몇 번을 말해" },
       { t: "23:50", deleted: true },
@@ -67,7 +67,6 @@ const DATA = {
       { t: "00:04", text: "씨발 알았어 내가 잘못했다 됐냐" },
       { t: "02:47", text: "자?" },
       { t: "07:10", text: "일어났냐" },
-      { t: "07:11", text: "씹더라도 밥은 먹어라" },
       { t: "10:22", text: "집 앞" },
       { t: "10:23", text: "나오든가 말든가" },
       { t: "12:05", text: "집에 없네?" },
@@ -75,17 +74,13 @@ const DATA = {
       { t: "12:06", text: "전화 좀 받아" },
       { t: "16:41", text: "{호칭} 읽으라고" }
     ]},
-    { id: "friends", name: "우리끼리", group: true, members: 3, unread: 4, msgs: [
-      { date: "2026년 11월 28일 토요일" },
-      { t: "23:20", from: "지은", text: "{애칭} 괜찮아??" },
-      { t: "23:21", from: "하람", text: "수강이 또 사고 쳤다며" },
-      { t: "23:30", me: true, text: "나중에 얘기할게" },
-      { t: "23:30", from: "지은", text: "응 쉬어", react: "heart" },
+    { id: "haram", name: "하람", unread: 0, msgs: [
       { date: "2026년 11월 29일 일요일" },
-      { t: "13:10", from: "하람", text: "야 수강이 아침부터 너네 집 앞에 서 있었대" },
-      { t: "13:11", from: "하람", text: "경비 아저씨가 무서워서 말도 못 걸었대ㅋㅋ" },
-      { t: "14:29", from: "지은", text: "수강이가 나한테 너 어딨냐고 전화했어" },
-      { t: "14:30", from: "지은", text: "모른다고 했어 근데 목소리가 좀… 많이 이상하더라" }
+      { t: "09:40", me: true, text: "아니 한수강 미친놈이 어제 사람 패서 지구대 갔어" },
+      { t: "09:41", from: "하람", text: "엥 미친놈인가" },
+      { t: "09:41", from: "하람", text: "왜 그랬대?" },
+      { t: "09:45", me: true, text: "몰라 미친놈" },
+      { t: "09:45", me: true, text: "진짜 헤어져야 하나" }
     ]},
     { id: "mom", name: "엄마", unread: 2, msgs: [
       { date: "2026년 11월 27일 금요일" },
@@ -131,7 +126,7 @@ const DATA = {
     { name: "엄마", type: "in", when: "어제", dur: "4분 12초" },
     { name: "한수강", type: "out", when: "금요일", dur: "1시간 24분" },
     { name: "한수강", type: "in", when: "목요일", dur: "37분" },
-    { name: "지은", type: "out", when: "수요일", dur: "12분" }
+    { name: "하람", type: "out", when: "수요일", dur: "12분" }
   ],
 
   /* ───── 메모 ───── */
@@ -198,7 +193,8 @@ const DATA = {
   /* ───── 연출 대사 ───── */
   timing: {
     missSec: 7, callbackSec: 20, noLocSec: 3,   // missSec = 수강이 전화가 울리다 끊기기까지 (초)
-    skipMin: 18,                         // 위치를 보낸 뒤 두 번째 통화 때 시계를 이만큼(분) 넘겨요 (수강이가 오는 시간)
+    arriveSec: 12,                       // 위치를 보낸 뒤 수강이 마지막 전화가 오기까지 (초)
+    skipMin: 15,                         // 마지막 전화 때 시계를 위치 보낸 때로부터 이만큼(분) 넘겨요 (수강이가 오는 시간)
     pauseMin: 1.4, pauseMax: 2.6,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
     typeBase: 0.7, typePerChar: 0.08, typeMax: 3,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
     lineBase: 1.8, linePerChar: 0.1, lineMax: 5     // 통화 대사가 화면에 머무는 시간 = 기본 + 글자수×글자당 (최대, 초)
@@ -216,8 +212,9 @@ const DATA = {
     call1: [
       "…받네.",
       "끊지 마. 그냥 들어.",
-      "어제 그 새끼가 너 어깨 잡는 거 보고 눈 돌았어.",
-      "아니, 그건 핑계고.",
+      "아니 진짜 내가 너 만나면서 참아보려고 했는데.",
+      "그 개새끼가 너에 대해서 그렇게 말하는데 내가 가만히 있겠냐?",
+      "…아니, 그건 핑계고.",
       "그냥 내가 그런 놈인 거야. 알잖아.",
       "다들 나 무서워하잖아. 난 그게 편했어.",
       "근데 너는 처음부터 안 무서워했잖아.",
@@ -233,24 +230,18 @@ const DATA = {
     tearLine: "맞은 데보다 거기가 더 아프더라.",
     plead: ["야, 끊지 마.", "끊지 말라고…", "…보고 싶어서 전화한 거야. 됐냐."],
     missed: ["안 받냐", "[3.5초]…", "그래 받기 싫겠지", "기다린다", "근데 오래는 못 기다려"],
+    endingMissed: ["받아"],
     callback: ["{호칭}", "[3초]전화 걸어", "안 걸면 서울 다 뒤져서라도 찾아낸다"],
     locRequest: ["위치 보내", "[2.5초]…보내라고", "부탁하는 거야 지금", "화내도 돼 얼굴 보고 내"],
     noLoc: ["…", "[3초]싫으면 말든가", "근데 밖이면 춥잖아", "[2초]이거 진짜 걱정돼서 하는 말이야"],
-    locAfter: ["한강이네", "[3초]하필 한강이냐", "내 이름 부르고 싶었냐", "거기 가만히 있어", "간다", "[2.5초]아 그리고", "꽃 보냈어 받아", "버리지 말고"],
-    payment: { from: "플로레 꽃배달", text: "[Web발신]\n[플로레] 결제 완료\n주문자 한수강\n받는 분 {이름}\n장미 꽃다발 100송이\n329,000원\n배송지 여의도 한강공원 물빛무대 앞\n15분 안에 도착해요" },
+    locAfter: ["너 거기서 움직이지마", "나 지금 갈거니까"],
+    /* 위치를 보내고 조금 뒤 수강이가 거는 마지막 전화 → 끝나면 엔딩 */
     call2: [
-      "어. 내렸다.",
-      "…숨 차서 그래. 뛰는 중이라.",
-      "꽃 받았냐. 백 송이.",
-      "하나도 빼먹지 말고 세. 다 니 거니까.",
-      "…도윤이가 너한테 문자 했다며.",
-      "병원? 안 가.",
-      "…아 알았어. 너 따라오면 갈게.",
-      "어. 보인다.",
-      "고개 들어. 앞에.",
-      "웃지 마. 나 진짜 쫄았었다고.",
-      "…끊어. 이제 얼굴 보고 말할 거니까."
+      "어. 나야.",
+      "…숨 차서 그래. 뛰어왔어.",
+      "옆에 봐."
     ],
+    ending: { title: "END", text: "고개를 돌리자, 숨을 몰아쉬는 한수강이 서 있었다.", button: "처음부터 다시 보기" },
     /* 선택지 자리에서 직접 쳐서 보내면: 내용에 따라 아래 중 하나로 답해요 */
     typedChoice: {
       care:  { keys: ["손", "다쳤", "다친", "아파", "아프", "병원", "상처", "피", "괜찮"], lines: ["…", "[3초]지금 그게 궁금하냐", "괜찮아 이딴 거", "[2.5초]아니 안 괜찮아", "카톡으로 하니까 말이 안 나와", "전화한다 받아"] },
@@ -282,15 +273,7 @@ const DATA = {
       together: [["얼굴 보고 말해 옆에 있잖아"], ["…어"]]
     },
     /* 위치를 달라고 한 뒤에 이 말이 들어간 걸 치면 위치를 보낸 것과 똑같이 진행돼요 */
-    placeWords: ["한강", "여의도", "물빛"],
-
-    /* 두 번째 통화가 끝난 뒤 다른 사람들한테 오는 연락 (delay = 앞 메시지 뒤 몇 초) */
-    afterSecond: [
-      { app: "kakao", room: "friends", from: "하람", text: "야 너 지금 한강이야?", delay: 4 },
-      { app: "kakao", room: "friends", from: "하람", text: "장미 들고 뛰는 미친놈 영상 올라왔는데 이거 수강이지", delay: 2.5 },
-      { app: "kakao", room: "friends", from: "지은", text: "ㅋㅋㅋㅋㅋ 화해했네", delay: 2.5 },
-      { app: "sms", room: "doyun", text: "{이름}씨 수강이가 내일 병원 간대요 진짜 감사해요ㅠㅠ", delay: 3 }
-    ],
+    placeWords: ["한강", "여의도", "물빛"]
   }
 };
 </script>
@@ -686,6 +669,13 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @keyframes trail{0%,40%{height:0}43%{height:2%}60%{height:4.5%}71%{height:5%}100%{height:67%}}
 @keyframes trailFade{to{opacity:0}}
 
+/* 엔딩 */
+.ending{position:absolute;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;animation:fadeIn 1.6s ease both}
+.ending .wall{filter:blur(3px) brightness(.32);transform:scale(1.05)}
+.end-in{position:relative;z-index:2;text-align:center;padding:0 var(--gx);display:flex;flex-direction:column;align-items:center;gap:1.1em;animation:rise 1.4s .9s both}
+.end-in b{font-size:2.6em;font-weight:900;letter-spacing:.32em;margin-right:-.32em}
+.end-in p{margin:0;font-size:.95em;line-height:1.7;color:rgba(255,255,255,.85);text-wrap:balance}
+.end-in button{margin-top:.8em;font-size:.82em;padding:.6em 1.3em;border-radius:2em;border:1px solid rgba(255,255,255,.4);color:#fff}
 /* 메모 */
 .mo{background:var(--bg)}
 .mo-list{margin:0 var(--gx);border-radius:.9em;background:var(--bg2);overflow:hidden}
@@ -1042,7 +1032,7 @@ const smsUnread = () => S.sms.reduce((a, r) => a + r.unread, 0);
 /* ───────── 화면 전환 ───────── */
 const L = { off: $("#L-off"), boot: $("#L-boot"), lock: $("#L-lock"), pin: $("#L-pin"), home: $("#L-home"), app: $("#L-app"), call: $("#L-call") };
 function setGuide(t) { $("#guide").textContent = t; }
-function updateOffBtn() { $("#offBtn").hidden = !(S.screen !== "off" && S.screen !== "boot" && !S.flooding && !CALL.state); }
+function updateOffBtn() { $("#offBtn").hidden = S.ended || !(S.screen !== "off" && S.screen !== "boot" && !S.flooding && !CALL.state); }
 function showOnly(...keys) { Object.entries(L).forEach(([k, el]) => { if (k !== "call") el.hidden = !keys.includes(k); }); }
 function renderStatus() {
   const b = DATA.battery;
@@ -1518,6 +1508,7 @@ function missCall() {
   CALL.state = null; L.call.hidden = true; L.call.innerHTML = ""; $("#homebar").hidden = false; updateOffBtn();
   S.calls.unshift({ id: "c" + Date.now(), name: DATA.partner.name, type: "missed", times: [nowStr()], when: ampm(nowStr()), count: 1, unread: true });
   restorePrev();
+  if (S.locShared) { (async () => { await wait(800); await partnerSays(DATA.script.endingMissed); await wait(4000); ringEnding(); })(); return; }
   (async () => {
     await wait(1000);
     await partnerSays(DATA.script.missed);
@@ -1587,6 +1578,7 @@ async function callAdvance() {
     clearTimeout(CALL.autoT);
     CALL.autoT = setTimeout(callAdvance, Math.min(T.lineMax, T.lineBase + fill(next).length * T.linePerChar) * 1000);
   }
+  if (CALL.i === lines.length - 1 && CALL.kind === "second") { clearTimeout(CALL.autoT); CALL.autoT = setTimeout(finishCall, 2600); return; }
   if (CALL.i === lines.length - 1) {
     const e = $("#cEnd"); if (e) { e.classList.remove("dim"); e.classList.add("ready"); }
     const h = $("#callTapHint"); if (h) h.textContent = "이제 통화를 끊을 수 있어요";
@@ -1616,14 +1608,8 @@ function finishCall() {
   S.calls.unshift({ id: "c" + Date.now(), name: DATA.partner.name, type: CALL.incoming ? "in" : "out", when: ampm(nowStr()), dur: secs >= 60 ? `${Math.floor(secs / 60)}분 ${secs % 60}초` : `${secs}초`, count: 1 });
   updateOffBtn();
   if (kind === "second") {
-    S.secondDone = true; S.weatherClear = true; S.weatherAnim = true; CALL.prev = null;
-    (async () => {
-      for (const m of DATA.script.afterSecond || []) {
-        await wait((m.delay || 2) * 1000);
-        if (m.app === "sms") addSms(m.room, { text: m.text }); else addKakao(m.room, { from: m.from, text: m.text });
-      }
-    })();
-    goHome(); toast("통화 종료");
+    S.secondDone = true; CALL.prev = null;
+    showEnding();
     return;
   }
   restorePrev();
@@ -1686,9 +1672,19 @@ async function shareLocation(byText) {
   renderKBottom();
   await wait(1000);
   await partnerSays(DATA.script.locAfter);
-  await wait(400);
-  addSms("payment", { text: DATA.script.payment.text }, DATA.script.payment.from);
-  S.loc5Done = true;
+  await wait(DATA.timing.arriveSec * 1000);
+  ringEnding();
+}
+function ringEnding() {
+  if (S.ended) return;
+  if (CALL.state) { setTimeout(ringEnding, 3000); return; }
+  CALL.incoming = true; incomingCall();
+}
+function showEnding() {
+  S.ended = true; clearTimeout(S.callbackTimer); clearTimeout(S.noLocTimer);
+  const E = DATA.script.ending;
+  overlay(`<div class="ending"><div class="wall" style="background-image:url('${wallpaper()}')"></div><div class="end-in"><b>${esc(E.title)}</b><p>${esc(fill(E.text))}</p><button type="button" data-act="restart">${esc(E.button)}</button></div></div>`);
+  $("#homebar").hidden = true; $("#offBtn").hidden = true; setGuide("");
 }
 
 /* 자유 대화 */
@@ -1741,13 +1737,6 @@ $("#offBtn").addEventListener("click", async () => {
   $("#status").hidden = true; $("#homebar").hidden = true; $("#banner").classList.remove("on");
   showOnly("off"); L.off.firstElementChild.textContent = "눌러서 화면 켜기";
   setGuide("화면을 눌러 다시 켜보세요");
-  if (S.loc5Done && !S.finalSent) {
-    S.finalSent = true;
-    await wait(1600);
-    if (S.screen === "off") wake(false);
-    await wait(500);
-    addKakao(DATA.partner.kakao, { text: DATA.script.final });
-  }
 });
 
 /* ───────── 클릭 처리 ───────── */
@@ -1770,6 +1759,7 @@ screenEl.addEventListener("click", e => {
     kRoom() { S.plusOpen = false; open("kRoom", { id: d.id }); },
     choice() { pickChoice(+d.i); },
     kSend() { sendKakao(); },
+    restart() { location.reload(); },
     plus() { S.plusOpen = !S.plusOpen; renderKBottom(); const b = $("#kMsgs"); if (b) b.scrollTop = b.scrollHeight; },
     plusAlbum() { toast("보낼 사진을 고르지 않았어요"); },
     plusCam() { toast("카메라를 쓸 수 없어요"); },
