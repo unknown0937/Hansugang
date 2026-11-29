@@ -245,6 +245,8 @@ const DATA = {
     locRequest: ["위치 보내", "[2.5초]…보내라고", "부탁하는 거야 지금", "화내도 돼 얼굴 보고 내"],
     noLoc: ["…", "[3초]싫으면 말든가", "근데 밖이면 춥잖아", "[2초]이거 진짜 걱정돼서 하는 말이야"],
     locAfter: ["너 거기서 움직이지마", "나 지금 갈거니까"],
+    /* 카톡 차단을 풀기 전에 내가 수강이한테 걸면 (말하고 수강이가 끊어요) */
+    callBlocked: ["뭐야?", "화풀렸어?", "일단 차단 풀어"],
     /* 위치를 보내고 조금 뒤 수강이가 거는 마지막 전화 → 끝나면 엔딩 */
     call2: [
       "어디냐.",
@@ -1617,22 +1619,22 @@ function restorePrev() {
 }
 function acceptCall() { clearTimeout(CALL.ringT); buzz(false); startActive(); }
 function dial(name) {
-  if (S.blocked && name === DATA.partner.name) { toast("먼저 한수강 카톡방에서 차단을 해제해 보세요"); return; }
   if (name !== DATA.partner.name) { toast("통화 연결이 되지 않아요"); return; }
   if (CALL.state) return;
   clearTimeout(S.callbackTimer); S.callbackTimer = null;
-  S.hadCall = true; S.flow1 = true; CALL.incoming = false;
+  CALL.incoming = false;
   CALL.state = "dialing"; CALL.prev = { view: S.view, params: S.params }; updateOffBtn();
-  CALL.kind = S.locShared ? "second" : "first";
+  CALL.kind = S.blocked ? "blocked" : S.locShared ? "second" : "first";
+  if (CALL.kind !== "blocked") { S.hadCall = true; S.flow1 = true; }
   closeOverlay();
   callShell(`<div class="call-in"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub">발신 중…</div><div class="pulse"><i></i><i></i><i></i>${avatarHTML("profile_sugang", DATA.partner.name)}</div></div>
    <button type="button" class="cend ${CALL.kind === "second" ? "dim" : ""}" data-act="callEnd" aria-label="통화 종료">${IC.phone}</button>`);
   setGuide("거는 중…");
-  CALL.ringT = setTimeout(startActive, 2000);
+  CALL.ringT = setTimeout(() => startActive(CALL.kind === "blocked" ? "blocked" : null), 2000);
 }
-function startActive() {
-  S.hadCall = true; S.flow1 = true;
-  CALL.kind = S.locShared ? "second" : "first";
+function startActive(forced) {
+  CALL.kind = forced || (S.locShared ? "second" : "first");
+  if (CALL.kind !== "blocked") { S.hadCall = true; S.flow1 = true; }
   if (CALL.kind === "second" && S.locMin != null) { const need = S.locMin + DATA.timing.skipMin - nowMin(); if (need > 0) { CLOCK_SKIP += need; renderStatus(); } }
   CALL.state = "active"; CALL.i = -1; CALL.plead = -1; CALL.lock = false; CALL.t0 = Date.now();
   callShell(`<div class="call-in"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub" id="callTime">00:00</div>
@@ -1644,7 +1646,7 @@ function startActive() {
   CALL.timer = setInterval(() => { const s = Math.floor((Date.now() - CALL.t0) / 1000); const el = $("#callTime"); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 500);
   clearTimeout(CALL.autoT); CALL.autoT = setTimeout(callAdvance, 900);
 }
-function callLines() { return CALL.kind === "second" ? DATA.script.call2 : DATA.script.call1; }
+function callLines() { return CALL.kind === "blocked" ? DATA.script.callBlocked : CALL.kind === "second" ? DATA.script.call2 : DATA.script.call1; }
 function showLine(text, plead) {
   const el = $("#callLine"); if (!el) return;
   el.classList.remove("show"); void el.offsetWidth;
@@ -1673,7 +1675,7 @@ async function callAdvance() {
     clearTimeout(CALL.autoT);
     CALL.autoT = setTimeout(callAdvance, Math.min(T.lineMax, T.lineBase + fill(next).length * T.linePerChar) * 1000);
   }
-  if (CALL.i === lines.length - 1 && CALL.kind === "second") { clearTimeout(CALL.autoT); CALL.autoT = setTimeout(finishCall, 2600); return; }
+  if (CALL.i === lines.length - 1 && CALL.kind !== "first") { clearTimeout(CALL.autoT); CALL.autoT = setTimeout(finishCall, 2600); return; }
   if (CALL.i === lines.length - 1) {
     const e = $("#cEnd"); if (e) { e.classList.remove("dim"); e.classList.add("ready"); }
     const h = $("#callTapHint"); if (h) h.textContent = "이제 통화를 끊을 수 있어요";
@@ -1702,6 +1704,7 @@ function finishCall() {
   CALL.state = null; L.call.hidden = true; L.call.innerHTML = ""; $("#homebar").hidden = false;
   S.calls.unshift({ id: "c" + Date.now(), name: DATA.partner.name, type: CALL.incoming ? "in" : "out", when: ampm(nowStr()), dur: secs >= 60 ? `${Math.floor(secs / 60)}분 ${secs % 60}초` : `${secs}초`, count: 1 });
   updateOffBtn();
+  if (kind === "blocked") { restorePrev(); toast("통화가 끊겼어요"); return; }
   if (kind === "second") {
     S.secondDone = true; CALL.prev = null;
     showEnding();
