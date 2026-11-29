@@ -26,7 +26,8 @@ const DATA = {
   time: "16:48",                       // 폰 시계 시작 시각
   today: "2026-11-29",
   battery: 23,
-  pin: "0311",
+  pin: "0311",                         // 자리 수만 쓰여요 (anyPin이 true면)
+  anyPin: true,                        // true = 아무 숫자나 눌러도 열려요
   pinHintAfter: 4,
   pinHint: "처음 만난 날 · 3월 11일",
   wallpaperPos: "45% 40%",            // 바탕화면 사진에서 보일 위치 (가로% 세로%)
@@ -1089,7 +1090,7 @@ function showPin() {
    <div class="pad">${keys.map(([d, l]) => d ? `<button type="button" class="key" data-act="pinKey" data-d="${d}"><b>${d}</b>${l ? `<small>${l}</small>` : ""}</button>` : `<span class="key blank"></span>`).join("")}</div>
    <div class="pin-foot"><button type="button" data-act="pinEmergency">긴급</button><button type="button" data-act="pinDel" id="pinDel">취소</button></div></div>`;
   L.pin.classList.add("fade-in"); setTimeout(() => L.pin.classList.remove("fade-in"), 400);
-  setGuide("암호 4자리를 입력하세요 (키보드로도 돼요)");
+  setGuide(DATA.anyPin ? "아무 숫자 4자리나 누르면 열려요" : "암호 4자리를 입력하세요 (키보드로도 돼요)");
 }
 function pinDots() { $$("#pinDots i").forEach((d, i) => d.classList.toggle("on", i < S.pin.length)); const del = $("#pinDel"); if (del) del.textContent = S.pin.length ? "삭제" : "취소"; }
 function pinPress(d) {
@@ -1099,7 +1100,7 @@ function pinPress(d) {
   if (S.pin.length === DATA.pin.length) setTimeout(checkPin, 160);
 }
 function checkPin() {
-  if (S.pin === DATA.pin) { S.pinFails = 0; unlock(); return; }
+  if (DATA.anyPin || S.pin === DATA.pin) { S.pinFails = 0; unlock(); return; }
   S.pinFails++;
   const dots = $("#pinDots"); dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake");
   $("#pinMsg").textContent = "암호가 맞지 않아요";
