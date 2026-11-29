@@ -1636,11 +1636,11 @@ function startActive(forced) {
   CALL.kind = forced || (S.locShared ? "second" : "first");
   if (CALL.kind !== "blocked") { S.hadCall = true; S.flow1 = true; }
   if (CALL.kind === "second" && S.locMin != null) { const need = S.locMin + DATA.timing.skipMin - nowMin(); if (need > 0) { CLOCK_SKIP += need; renderStatus(); } }
-  CALL.state = "active"; CALL.i = -1; CALL.plead = -1; CALL.lock = false; CALL.t0 = Date.now();
+  CALL.state = "active"; CALL.i = -1; CALL.plead = -1; CALL.pleading = false; CALL.lock = false; CALL.t0 = Date.now();
   callShell(`<div class="call-in"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub" id="callTime">00:00</div>
     <div class="call-line" id="callLine"></div><div class="call-tap" id="callTapHint"></div></div>
    <div class="cgrid"><i><b>${IC.mute}</b>소리 끔</i><i><b>${IC.keypad}</b>키패드</i><i><b>${IC.speaker}</b>스피커</i><i><b>${IC.addc}</b>통화 추가</i><i><b>${IC.video}</b>FaceTime</i><i><b>${IC.contact}</b>연락처</i></div>
-   <button type="button" class="cend dim" id="cEnd" data-act="callEnd" aria-label="통화 종료">${IC.phone}</button>`);
+   <button type="button" class="cend ${CALL.kind === "first" ? "" : "dim"}" id="cEnd" data-act="callEnd" aria-label="통화 종료">${IC.phone}</button>`);
   setGuide("통화 중… 수강이 말을 들어보세요");
   clearInterval(CALL.timer);
   CALL.timer = setInterval(() => { const s = Math.floor((Date.now() - CALL.t0) / 1000); const el = $("#callTime"); if (el) el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }, 500);
@@ -1678,7 +1678,6 @@ async function callAdvance() {
   if (CALL.i === lines.length - 1 && CALL.kind !== "first") { clearTimeout(CALL.autoT); CALL.autoT = setTimeout(finishCall, 2600); return; }
   if (CALL.i === lines.length - 1) {
     const e = $("#cEnd"); if (e) { e.classList.remove("dim"); e.classList.add("ready"); }
-    const h = $("#callTapHint"); if (h) h.textContent = "이제 통화를 끊을 수 있어요";
   }
 }
 function callEnd() {
@@ -1690,10 +1689,14 @@ function callEnd() {
   }
   if (CALL.state !== "active" || CALL.lock) return;
   const lines = callLines();
-  if (CALL.i < lines.length - 1) return;
-  if (CALL.kind === "first" && CALL.plead < DATA.script.plead.length - 1) {
-    CALL.plead++; showLine(DATA.script.plead[CALL.plead], true);
-    const h = $("#callTapHint"); if (h) h.textContent = CALL.plead === DATA.script.plead.length - 1 ? "한 번 더 누르면 끊어져요" : "";
+  if (CALL.i < lines.length - 1) {
+    // 할 말 다 하기 전에 끊으려 하면: 붙잡는 말 → 그 뒤 하던 말 계속
+    if (CALL.kind !== "first" || CALL.plead >= DATA.script.plead.length - 1 || CALL.pleading) return;
+    CALL.plead++; CALL.pleading = true; clearTimeout(CALL.autoT);
+    const text = DATA.script.plead[CALL.plead]; showLine(text, true);
+    if (CALL.plead >= DATA.script.plead.length - 1) { const e = $("#cEnd"); if (e) e.classList.add("dim"); }
+    const T = DATA.timing;
+    CALL.autoT = setTimeout(() => { CALL.pleading = false; callAdvance(); }, Math.min(T.lineMax, T.lineBase + fill(text).length * T.linePerChar) * 1000);
     return;
   }
   finishCall();
