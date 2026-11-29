@@ -582,6 +582,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .locinfo b{display:block}
 .locinfo span{font-size:.86em;color:#666;line-height:1.35;display:block;margin-top:.15em}
 .locbtn{margin:.5em .8em .7em;text-align:center;font-size:.8em;border:1px solid #ddd;border-radius:.4em;padding:.35em}
+.newpill{position:absolute;left:50%;transform:translateX(-50%);bottom:6.2em;z-index:5;font-size:.74em;font-weight:700;padding:.45em 1em;border-radius:2em;background:rgba(20,20,22,.85);color:#fff;box-shadow:0 .2em .6em rgba(0,0,0,.4)}
 .kr-bottom{flex:none;background:#1e1e1e;padding:.5em .7em 2.2em}
 .kr-input{display:flex;align-items:center;gap:.55em}
 .kplus{flex:none;width:2.1em;height:2.1em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#cfcfcf}
@@ -1324,13 +1325,13 @@ VIEWS.kRoom = ({ id }) => {
   const others = S.kakao.filter(x => x.id !== id).reduce((a, x) => a + x.unread, 0);
   return `<div class="app kr"><div class="kr-head"><button class="back" type="button" data-act="kakao">${IC.back}${others ? `<em>${others}</em>` : ""}</button>
    <div class="kr-title">${esc(r.name)}${r.group ? `<em>${r.members}</em>` : ""}</div><div class="kr-icons">${IC.search}${IC.menu}</div></div>
-   <div class="scroll kr-msgs" id="kMsgs"></div><div class="kr-bottom" id="kBottom"></div></div>`;
+   <div class="scroll kr-msgs" id="kMsgs"></div><button type="button" class="newpill" id="kNew" data-act="kNew" hidden>새 메시지 ↓</button><div class="kr-bottom" id="kBottom"></div></div>`;
 };
 AFTER.kRoom = ({ id }) => {
   const r = kRoom(id); if (!r) return;
   if (r.unread) { r.unread = 0; }
   if (id === "haram" && S.haramStep === 0 && !S.haramPrefill) S.haramPrefill = DATA.script.haram.send1;
-  renderKMsgs(r, null, true); renderKBottom();
+  renderKMsgs(r, null, true); renderKBottom(); watchScroll("kMsgs", "kNew");
   if (id === DATA.partner.kakao && !S.blocked) maybeFlow1();
 };
 function sameSender(a, b) { return a && b && !a.sep && !b.sep && a.me === b.me && a.from === b.from; }
@@ -1356,9 +1357,20 @@ function renderKMsgs(r, freshId, jump) {
     const lm = lastMsg(r); const first = !(lm && !lm.me);
     html += `<div class="km ${first ? "first" : ""}"><div class="kav">${first ? avatarHTML(r.avatar, r.name, r.hue) : ""}</div><div class="col">${first ? `<div class="from">${esc(r.name)}</div>` : ""}<div class="line"><div class="bub typing"><i></i><i></i><i></i></div></div></div></div>`;
   }
-  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  keepScroll(box, html, jump, freshId, "kNew");
+}
+/* 위로 올려서 읽는 중이면 새 메시지가 와도 화면을 끌어내리지 않아요 */
+function keepScroll(box, html, jump, freshId, pillId) {
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  const prevTop = box.scrollTop;
   box.innerHTML = html;
-  if (jump || nearBottom || freshId) box.scrollTop = box.scrollHeight;
+  const pill = $("#" + pillId);
+  if (jump || atBottom) { box.scrollTop = box.scrollHeight; if (pill) pill.hidden = true; }
+  else { box.scrollTop = prevTop; if (freshId && pill) pill.hidden = false; }
+}
+function watchScroll(boxId, pillId) {
+  const box = $("#" + boxId); if (!box) return;
+  box.addEventListener("scroll", () => { const pill = $("#" + pillId); if (pill && box.scrollHeight - box.scrollTop - box.clientHeight < 60) pill.hidden = true; }, { passive: true });
 }
 function renderKBottom(animChoice) {
   const box = $("#kBottom"); if (!box) return;
@@ -1375,7 +1387,7 @@ function renderKBottom(animChoice) {
   const inp = $("#kIn"); inp.value = val; inp.readOnly = !!prefill; inp.classList.toggle("pre", !!prefill);
   const locked = isP && S.openPhase; inp.disabled = locked; box.classList.toggle("locked", locked);
   const sb = box.querySelector(".ksend"); if (sb) sb.classList.toggle("blink", !!prefill);
-  if (hadFocus && !prefill) inp.focus();
+  if (hadFocus && !prefill) inp.focus({ preventScroll: true });
 }
 function addKakao(roomId, msg, opts = {}) {
   const r = kRoom(roomId); if (!r) return;
@@ -1384,7 +1396,7 @@ function addKakao(roomId, msg, opts = {}) {
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: todayFull });
   const m = { id: "m" + (++S.mid), date: todayFull, t: nowStr(), me: !!msg.me, from: msg.me ? "" : (msg.from || r.name), text: msg.text || "", loc: !!msg.loc };
   r.msgs.push(m); r.lastSeq = 1e13 + (++S.seq); r.quiet = false;
-  if (inView("kRoom", roomId)) { renderKMsgs(r, m.id); }
+  if (inView("kRoom", roomId)) { renderKMsgs(r, m.id, m.me); }
   else if (!m.me) { r.unread++; notify("kakao", roomId, r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m)); }
   if (inView("kakao")) render(false);
   return m;
@@ -1396,7 +1408,7 @@ function addSms(roomId, msg, name) {
   if (!hasToday) r.msgs.push({ id: "m" + (++S.mid), sep: true, date: "오늘 " + ampm(nowStr()) });
   const m = { id: "m" + (++S.mid), date: "오늘", t: nowStr(), me: !!msg.me, from: r.name, text: msg.text };
   r.msgs.push(m); r.lastSeq = 1e13 + (++S.seq); r.quiet = false;
-  if (inView("sRoom", roomId)) renderSMsgs(r, m.id);
+  if (inView("sRoom", roomId)) renderSMsgs(r, m.id, m.me);
   else if (!m.me) { r.unread++; notify("sms", roomId, r.name, preview(m)); }
   if (inView("sms")) render(false);
 }
@@ -1435,9 +1447,9 @@ VIEWS.sRoom = ({ id }) => {
   const r = sRoom(id); if (!r) return VIEWS.sms();
   return `<div class="app"><div class="mr-head"><button class="back" type="button" data-act="sms">${IC.back}</button><button type="button" class="trash" data-act="smsTrash" aria-label="대화 삭제">${IC.trash}</button>
    <span class="ms-av">${/^[가-힣]/.test(r.name) ? esc(r.name.slice(0, 1)) : IC.person}</span><b>${esc(r.name)} ›</b></div>
-   <div class="scroll mr-msgs" id="sMsgs"></div><div class="mr-bottom"><span class="pl">+</span><span class="f">문자 메시지</span></div></div>`;
+   <div class="scroll mr-msgs" id="sMsgs"></div><button type="button" class="newpill" id="sNew" data-act="sNew" hidden>새 메시지 ↓</button><div class="mr-bottom"><span class="pl">+</span><span class="f">문자 메시지</span></div></div>`;
 };
-AFTER.sRoom = ({ id }) => { const r = sRoom(id); if (!r) return; r.unread = 0; renderSMsgs(r, null, true); };
+AFTER.sRoom = ({ id }) => { const r = sRoom(id); if (!r) return; r.unread = 0; renderSMsgs(r, null, true); watchScroll("sMsgs", "sNew"); };
 function renderSMsgs(r, freshId, jump) {
   const box = $("#sMsgs"); if (!box) return;
   let html = "";
@@ -1448,8 +1460,7 @@ function renderSMsgs(r, freshId, jump) {
     const last = !next || next.sep || next.me !== m.me;
     html += `<div class="mm ${m.me ? "me" : ""} ${gap ? "gap" : ""} ${m.id === freshId ? "pop" : ""}"><button type="button" class="bub" data-act="smsBub" data-mid="${m.id}">${esc(fill(m.text))}</button>${last ? `<span class="tm">${ampm(m.t)}</span>` : ""}</div>`;
   });
-  box.innerHTML = html || `<div class="mdate">메시지가 없어요</div>`;
-  if (jump || freshId) box.scrollTop = box.scrollHeight;
+  keepScroll(box, html || `<div class="mdate">메시지가 없어요</div>`, jump, freshId, "sNew");
 }
 
 /* ───────── 전화 ───────── */
@@ -1966,6 +1977,8 @@ screenEl.addEventListener("click", e => {
     kRoom() { S.plusOpen = false; open("kRoom", { id: d.id }); },
     choice() { pickChoice(+d.i); },
     kSend() { sendKakao(); },
+    kNew() { const b = $("#kMsgs"); if (b) b.scrollTop = b.scrollHeight; t.hidden = true; },
+    sNew() { const b = $("#sMsgs"); if (b) b.scrollTop = b.scrollHeight; t.hidden = true; },
     unblock() { askUnblock(); },
     galOpen() { galViewer(+d.i); },
     galGo() { galViewer(+d.i); },
