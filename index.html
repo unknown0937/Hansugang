@@ -937,7 +937,6 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
       <button class="homebar" id="homebar" type="button" aria-label="홈으로" hidden></button>
     </div>
   </div>
-  <div class="guide" id="guide">화면을 눌러 전원을 켜세요</div>
   <button class="offbtn" id="offBtn" type="button" hidden>화면 끄기</button>
 </div>
 
@@ -1127,7 +1126,7 @@ const smsUnread = () => S.sms.reduce((a, r) => a + r.unread, 0);
 
 /* ───────── 화면 전환 ───────── */
 const L = { off: $("#L-off"), boot: $("#L-boot"), lock: $("#L-lock"), pin: $("#L-pin"), home: $("#L-home"), app: $("#L-app"), call: $("#L-call") };
-function setGuide(t) { $("#guide").textContent = t; }
+function setGuide() { /* 폰 아래 안내 문구는 쓰지 않아요 */ }
 function updateOffBtn() { $("#offBtn").hidden = S.ended || !(S.screen !== "off" && S.screen !== "boot" && !S.flooding && !CALL.state); }
 function showOnly(...keys) { Object.entries(L).forEach(([k, el]) => { if (k !== "call") el.hidden = !keys.includes(k); }); }
 function renderStatus() {
