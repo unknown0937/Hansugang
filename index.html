@@ -1364,7 +1364,7 @@ function renderKBottom(animChoice) {
   const box = $("#kBottom"); if (!box) return;
   const isP = S.params.id === DATA.partner.kakao;
   if (isP && S.blocked) {
-    box.innerHTML = `<div class="kblock"><p>차단한 친구예요. 차단을 해제하면 그동안 온 메시지를 볼 수 있어요.</p><button type="button" data-act="unblock">차단 해제</button></div>`;
+    box.innerHTML = `<div class="kblock"><button type="button" data-act="unblock">차단 해제</button><p>차단 해제하면 밀린 연락이 쏟아져요</p></div>`;
     return;
   }
   const prefill = S.params.id === "haram" && S.haramPrefill;
@@ -1860,7 +1860,7 @@ async function haramNext() {
   }
 }
 function askUnblock() {
-  confirmBox(`${DATA.partner.name}님을 차단 해제할까요?`, "차단한 동안 받은 메시지와 전화 기록이 모두 표시돼요.", "차단 해제", unblock);
+  confirmBox(`${DATA.partner.name}님을 차단 해제할까요?`, "차단 해제하면 밀린 연락이 쏟아져요", "차단 해제", unblock);
 }
 async function unblock() {
   if (!S.blocked) return;
