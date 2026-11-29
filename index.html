@@ -42,7 +42,7 @@ const DATA = {
 
   /* ───── 카톡 ───── */
   kakao: [
-    { id: "sugang", name: "한수강", avatar: "profile_sugang", unread: 12, msgs: [
+    { id: "sugang", name: "한수강", avatar: "profile_sugang", unread: 13, msgs: [
       { date: "2026년 9월 11일 금요일" },
       { t: "21:02", text: "오늘 6개월이다" },
       { t: "21:02", text: "선물 문 앞에 두고 감" },
@@ -72,6 +72,7 @@ const DATA = {
       { t: "10:23", text: "안 나와도 돼. 그냥 있을게" },
       { t: "12:05", text: "집에 없네" },
       { t: "12:06", text: "어디야" },
+      { t: "12:06", text: "씨발 전화 좀 받아" },
       { t: "14:30", text: "지은이한테 물어봤는데 모른대" },
       { t: "16:41", text: "{호칭} 제발 한 번만 봐줘" }
     ]},
@@ -196,16 +197,21 @@ const DATA = {
   },
 
   /* ───── 연출 대사 ───── */
-  timing: { missSec: 3, callbackSec: 20, noLocSec: 3 },
+  timing: {
+    missSec: 3, callbackSec: 20, noLocSec: 3,
+    pauseMin: 0.6, pauseMax: 1.6,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
+    typeBase: 0.8, typePerChar: 0.09, typeMax: 3.5   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대)
+  },
+  /* 대사 앞에 [4초] 처럼 쓰면 그 메시지 전에 4초 동안 아무것도 안 치고 멈췄다가 보내요 */
   script: {
-    open: ["읽었네", "{호칭}", "나가지 마. 잠깐만", "어제 일, 내가 다 잘못했어", "변명 안 할게"],
+    open: ["읽었네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가지 마. 잠깐만", "어제 일은 내가 다 잘못했어"],
     choices: ["…손은 괜찮아?", "(아무말도 하지 않는다)"],
-    afterChoice: ["…", "문자로 하기 싫어", "목소리로 말할게. 받아줘"],
+    afterChoice: ["…", "[3초]아 씨발 진짜", "문자로 하니까 말이 안 나와", "전화할게. 받아"],
     call1: [
       "…받았네.",
       "끊지 말고 그냥 들어.",
       "어제 그 새끼가 너 어깨 잡는 거 보고, 눈이 돌았어.",
-      "근데 그건 핑계야. 알아.",
+      "아니, 씨발 그건 핑계야. 알아.",
       "다들 나 무서워하잖아. 원래 그게 편했거든.",
       "근데 네가 날 무서워하는 건… 못 참겠더라.",
       "어제 네 눈이 그랬어.",
@@ -214,12 +220,12 @@ const DATA = {
       "그러니까… 어디 있는지만 알려줘."
     ],
     tearLine: "그게 맞은 데보다 더 아팠어.",
-    plead: ["잠깐. 끊지 마.", "나 아직 할 말 남았어.", "…보고 싶어. 그 말 하려고 전화한 거야."],
-    missed: ["왜 안 받아", "…그래. 바로 받기 싫겠지", "기다릴게", "근데 오래는 못 기다려. 나 지금 좀 이상해"],
-    callback: ["{호칭}", "한 번만 걸어줘", "목소리만 들으면 돼"],
-    locRequest: ["위치 보내줘", "화내도 돼. 얼굴 보고 화내"],
-    noLoc: ["…싫으면 안 보내도 돼", "근데 밖이면 춥잖아. 그게 걱정돼서 그래"],
-    locAfter: ["한강이네", "…하필 한강이냐. 내 이름 부르고 싶었냐", "거기서 움직이지 마. 지금 간다", "꽃 먼저 도착할 거야. 받아"],
+    plead: ["잠깐. 끊지 마.", "끊지 말라고 씨발…", "…미안. 보고 싶어. 그 말 하려고 전화한 거야."],
+    missed: ["왜 안 받아", "[3.5초]씨발", "아니 미안 너한테 한 거 아니야", "…그래. 바로 받기 싫겠지", "기다릴게", "근데 오래는 못 기다려. 나 지금 좀 이상해"],
+    callback: ["{호칭}", "[3초]한 번만 걸어줘", "목소리만 들으면 돼. 진짜 미치겠다고"],
+    locRequest: ["위치 보내", "[2.5초]아니 보내줘. 부탁이야", "화내도 돼. 얼굴 보고 화내"],
+    noLoc: ["…", "[3초]싫으면 안 보내도 돼", "근데 밖이면 춥잖아. 씨발 그게 걱정돼서 그래"],
+    locAfter: ["한강이네", "[3초]…하필 한강이냐. 내 이름 부르고 싶었냐", "거기서 움직이지 마. 지금 간다", "꽃 먼저 도착할 거야. 받아"],
     payment: { from: "플로레 꽃배달", text: "[Web발신]\n[플로레] 결제 완료\n주문자 한수강\n받는 분 {이름}\n장미 꽃다발 100송이\n329,000원\n배송지 여의도 한강공원 물빛무대 앞\n30분 안에 도착해요" },
     call2: [
       "어. 나 방금 택시에서 내렸어.",
@@ -228,7 +234,7 @@ const DATA = {
       "하나도 빼먹지 말고 세. 다 너 거니까.",
       "…어. 보인다.",
       "고개 들어봐. 앞에.",
-      "웃지 마. 나 진짜 쫄았었다고."
+      "웃지 마. 씨발 나 진짜 쫄았었다고."
     ],
     final: "다음엔 화나도 한강 말고 나한테 와. 혼나는 건 내가 할게."
   }
@@ -1565,9 +1571,13 @@ function finishCall() {
 /* 연출 메시지 보내기 */
 async function partnerSays(lines, firstDelay = 0) {
   if (firstDelay) await wait(firstDelay);
-  for (const text of lines) {
-    S.typing = true; if (inView("kRoom", DATA.partner.kakao)) renderKMsgs(kRoom(DATA.partner.kakao));
-    await wait(rand(350, 700));
+  const T = DATA.timing, room = () => inView("kRoom", DATA.partner.kakao) && renderKMsgs(kRoom(DATA.partner.kakao));
+  for (const raw of lines) {
+    const mm = /^\[(\d+(?:\.\d+)?)초\]\s*/.exec(raw);
+    const text = mm ? raw.slice(mm[0].length) : raw;
+    await wait(mm ? +mm[1] * 1000 : rand(T.pauseMin, T.pauseMax) * 1000);
+    S.typing = true; room();
+    await wait(Math.min(T.typeMax * 1000, T.typeBase * 1000 + fill(text).length * T.typePerChar * 1000));
     S.typing = false;
     addKakao(DATA.partner.kakao, { text });
   }
