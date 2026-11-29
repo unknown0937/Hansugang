@@ -52,8 +52,8 @@ const DATA = {
       { t: "21:06", me: true, text: "바보야 들어와 지금 나갈게" },
       { t: "21:07", text: "ㅇㅋ", react: "check" },
       { date: "2026년 11월 28일 토요일" },
-      { t: "23:12", me: true, text: "너 지금 어디야" },
-      { t: "23:12", me: true, text: "지구대라며" },
+      { t: "23:12", me: true, text: "아직 지구대야?" },
+      { t: "23:12", me: true, text: "끝나면 연락해" },
       { t: "23:40", text: "끝났어 아빠 변호사 왔어" },
       { t: "23:41", text: "걔가 먼저 너 건드렸잖아" },
       { t: "23:44", me: true, text: "그래서 또 때렸어? 사람을?" },
@@ -136,11 +136,11 @@ const DATA = {
 
   /* ───── 메모 ───── */
   memos: [
-    { title: "수강이 손 (11/28)", date: "어제", check: [
+    { title: "수강이 손", date: "오늘", check: [
       { done: true,  text: "소독약" },
       { done: true,  text: "메디폼 큰 거" },
-      { done: false, text: "병원 데려가기 (안 간대 진짜 미쳤나)" },
-      { done: false, text: "화 풀기…?" }
+      { done: false, text: "병원 데려가기 (안 간다고 하겠지)" },
+      { done: false, text: "근데 내가 이걸 왜 챙기냐" }
     ]},
     { title: "한수강 사용설명서", date: "10월 2일", body: "1. 화나면 말이 없어짐. 그게 제일 무서움\n2. 근데 나한테는 말 많음\n3. 미안할 때 이름 대신 '야'라고 부름\n4. 체육관 끝나고 손 붕대 감은 채로 옴 → 풀어줘야 함\n5. 남들 앞에선 절대 안 웃음. 나 혼자 볼 때만 웃음\n6. 다들 무서워하는데 고양이 보면 길 비켜줌" },
     { title: "12월 계획", date: "11월 20일", check: [
@@ -197,7 +197,8 @@ const DATA = {
 
   /* ───── 연출 대사 ───── */
   timing: {
-    missSec: 3, callbackSec: 20, noLocSec: 3,
+    missSec: 7, callbackSec: 20, noLocSec: 3,   // missSec = 수강이 전화가 울리다 끊기기까지 (초)
+    skipMin: 18,                         // 위치를 보낸 뒤 두 번째 통화 때 시계를 이만큼(분) 넘겨요 (수강이가 오는 시간)
     pauseMin: 1.4, pauseMax: 2.6,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
     typeBase: 0.7, typePerChar: 0.08, typeMax: 3,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
     lineBase: 1.8, linePerChar: 0.1, lineMax: 5     // 통화 대사가 화면에 머무는 시간 = 기본 + 글자수×글자당 (최대, 초)
@@ -235,8 +236,8 @@ const DATA = {
     callback: ["{호칭}", "[3초]전화 걸어", "안 걸면 서울 다 뒤져서라도 찾아낸다"],
     locRequest: ["위치 보내", "[2.5초]…보내라고", "부탁하는 거야 지금", "화내도 돼 얼굴 보고 내"],
     noLoc: ["…", "[3초]싫으면 말든가", "근데 밖이면 춥잖아", "[2초]이거 진짜 걱정돼서 하는 말이야"],
-    locAfter: ["한강이네", "[3초]하필 한강이냐", "내 이름 부르고 싶었냐", "거기 가만히 있어", "간다", "[2.5초]아 그리고", "꽃 먼저 갈 거야 받아", "버리지 말고"],
-    payment: { from: "플로레 꽃배달", text: "[Web발신]\n[플로레] 결제 완료\n주문자 한수강\n받는 분 {이름}\n장미 꽃다발 100송이\n329,000원\n배송지 여의도 한강공원 물빛무대 앞\n30분 안에 도착해요" },
+    locAfter: ["한강이네", "[3초]하필 한강이냐", "내 이름 부르고 싶었냐", "거기 가만히 있어", "간다", "[2.5초]아 그리고", "꽃 보냈어 받아", "버리지 말고"],
+    payment: { from: "플로레 꽃배달", text: "[Web발신]\n[플로레] 결제 완료\n주문자 한수강\n받는 분 {이름}\n장미 꽃다발 100송이\n329,000원\n배송지 여의도 한강공원 물빛무대 앞\n15분 안에 도착해요" },
     call2: [
       "어. 내렸다.",
       "…숨 차서 그래. 뛰는 중이라.",
@@ -250,6 +251,39 @@ const DATA = {
       "웃지 마. 나 진짜 쫄았었다고.",
       "…끊어. 이제 얼굴 보고 말할 거니까."
     ],
+    /* 선택지 자리에서 직접 쳐서 보내면: 내용에 따라 아래 중 하나로 답해요 */
+    typedChoice: {
+      care:  { keys: ["손", "다쳤", "다친", "아파", "아프", "병원", "상처", "피", "괜찮"], lines: ["…", "[3초]지금 그게 궁금하냐", "괜찮아 이딴 거", "[2.5초]아니 안 괜찮아", "카톡으로 하니까 말이 안 나와", "전화한다 받아"] },
+      angry: { keys: ["싫", "꺼져", "헤어", "짜증", "최악", "연락하지", "미쳤", "됐어", "몰라"], lines: ["…", "[3초]알아 화난 거", "그러니까 욕을 해도 목소리로 해", "전화한다 받아"] },
+      other: { lines: ["…", "[2.5초]그게 다냐", "카톡으로 하니까 말이 안 나와", "전화한다 받아"] }
+    },
+    /* 직접 쳐서 보내면 수강이가 답해요. 위에서부터 keys 중 하나라도 들어 있으면 그 답 (여러 개면 랜덤)
+       단계별 답: before = 위치 보내기 전 / going = 수강이가 오는 중 / together = 만난 뒤 */
+    chat: [
+      { keys: ["사랑", "좋아해"], replies: [["…", "[2초]알아", "나도"], ["갑자기 뭔데", "[2.5초]…나도"]] },
+      { keys: ["보고싶", "보고 싶"], before: [["나도", "그러니까 어딘지 말해"]], going: [["가는 중이야", "조금만 기다려"]], together: [["옆에 있잖아", "폰 그만 보고 나 봐"]] },
+      { keys: ["미안"], replies: [["니가 왜 미안해", "잘못한 건 나야"], ["사과는 내가 해야지", "하지 마 그런 거"]] },
+      { keys: ["헤어", "꺼져", "싫어", "짜증", "최악", "연락하지"], replies: [["…", "[3초]그래도 안 놔", "욕해 다 들을게"], ["[2초]…", "그 말은 하지 마", "다른 건 다 들을게"]] },
+      { keys: ["무서", "무섭"], replies: [["…", "[3초]너한텐 안 그래", "절대"]] },
+      { keys: ["손", "다쳤", "다친", "아파", "아프", "병원", "상처"], before: [["이딴 거 괜찮아", "[2초]…너 오면 병원 갈게"]], going: [["괜찮다니까", "병원은 너랑 갈게"]], together: [["병원 간다니까", "내일 같이 가"]] },
+      { keys: ["추워", "춥"], before: [["그러니까 빨리 말해 어딘지"]], going: [["조금만 버텨 간다"]], together: [["이리 와"]] },
+      { keys: ["어디"], before: [["그건 내가 묻고 싶은데", "너 어딘데"]], going: [["가는 중", "거의 다 왔어"]], together: [["니 앞"]] },
+      { keys: ["밥", "먹었"], replies: [["안 먹었어", "니가 안 먹는데 내가 왜 먹어"]] },
+      { keys: ["경찰", "지구대", "변호사", "아빠"], replies: [["그건 아빠가 알아서 했어", "신경 쓰지 마 너랑 상관없어"]] },
+      { keys: ["도윤"], replies: [["도윤이 걔 입 싸네", "[2초]…근데 고맙긴 하다"]] },
+      { keys: ["바보", "멍청", "미친"], replies: [["어 바보다", "됐냐"]] },
+      { keys: ["ㅋㅋ", "ㅎㅎ"], replies: [["웃냐", "…웃으니까 됐다"]] },
+      { keys: ["왜"], replies: [["몰라서 묻냐"], ["그냥"]] },
+      { exact: ["응", "ㅇㅇ", "어", "그래", "알았어", "ㅇㅋ", "웅"], replies: [["…응 뭐", "말 좀 길게 해"], ["그래"]] }
+    ],
+    chatFallback: {
+      before: [["…", "그래서 어딘데"], ["알았어", "근데 어딘지나 말해"], ["카톡으로 하지 말고 전화해"]],
+      going: [["어 알았어", "가는 중이니까 거기 있어"], ["만나서 얘기해"]],
+      together: [["얼굴 보고 말해 옆에 있잖아"], ["…어"]]
+    },
+    /* 위치를 달라고 한 뒤에 이 말이 들어간 걸 치면 위치를 보낸 것과 똑같이 진행돼요 */
+    placeWords: ["한강", "여의도", "물빛"],
+
     /* 두 번째 통화가 끝난 뒤 다른 사람들한테 오는 연락 (delay = 앞 메시지 뒤 몇 초) */
     afterSecond: [
       { app: "kakao", room: "friends", from: "하람", text: "야 너 지금 한강이야?", delay: 4 },
@@ -413,7 +447,9 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .app-i:active .icon{filter:brightness(.7)}
 .dots{display:flex;gap:.45em;justify-content:center;margin-top:auto;margin-bottom:.9em}
 .dots i{width:.42em;height:.42em;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
-.searchpill{align-self:center;font-size:.78em;padding:.4em 1em;border-radius:2em;background:rgba(40,40,44,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin-bottom:3.2em;display:flex;gap:.35em;align-items:center;font-weight:500}
+.dock{display:flex;justify-content:space-around;padding:.8em .6em .55em;margin:0 -.35em 2.3em;border-radius:2em;background:rgba(40,40,46,.45);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.dock .app-i{width:25%}
+.searchpill{align-self:center;font-size:.78em;padding:.4em 1em;border-radius:2em;background:rgba(40,40,44,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin-bottom:.9em;display:flex;gap:.35em;align-items:center;font-weight:500}
 .searchpill svg{width:.9em;height:.9em;fill:#fff}
 
 /* 앱 공통 */
@@ -528,10 +564,12 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .kplus svg{width:1.3em;height:1.3em;stroke:currentColor;stroke-width:2.2;fill:none}
 .kplus.blink{animation:blinkY 1s ease-in-out infinite;color:#191919}
 @keyframes blinkY{0%,100%{background:var(--kk-yellow);box-shadow:0 0 0 0 rgba(254,229,0,.7)}50%{background:#fff8a6;box-shadow:0 0 0 .5em rgba(254,229,0,0)}}
-.kfield{flex:1;min-width:0;background:#2c2c2c;border-radius:1.2em;padding:.5em .9em;font-size:.88em;color:#8a8a8a;display:flex;justify-content:space-between}
-.kfield i{font-style:normal;color:#8a8a8a}
-.ksend{flex:none;color:#8a8a8a;font-weight:900}
-.kchoice{display:flex;flex-direction:column;gap:.45em;padding-top:.1em}
+.kfield{flex:1;min-width:0;width:100%;background:#2c2c2c;border:0;outline:none;border-radius:1.2em;padding:.55em .9em;font:inherit;font-size:.88em;color:#fff;user-select:text;-webkit-user-select:text}
+.kfield::placeholder{color:#8a8a8a}
+.kfield:focus{box-shadow:0 0 0 1.5px rgba(254,229,0,.5)}
+.ksend{flex:none;width:2.1em;height:2.1em;border-radius:50%;background:var(--kk-yellow);display:flex;align-items:center;justify-content:center}
+.ksend svg{width:1.05em;height:1.05em;fill:#3a1d1d}
+.kchoice{display:flex;flex-direction:column;gap:.45em;padding-top:.1em;margin-bottom:.6em}
 .kchoice small{font-size:.72em;color:#9a9a9a;padding-left:.2em}
 .kchoice button{background:#2c2c2c;border-radius:.8em;padding:.68em .9em;text-align:left;font-size:.9em;border:1px solid #3c3c3c}
 .kchoice button:hover{border-color:var(--kk-yellow)}
@@ -863,7 +901,8 @@ function fill(s) {
 /* 시계 */
 const T0 = Date.now();
 const [H0, M0] = DATA.time.split(":").map(Number);
-function nowMin() { return H0 * 60 + M0 + Math.floor((Date.now() - T0) / 60000); }
+let CLOCK_SKIP = 0;
+function nowMin() { return H0 * 60 + M0 + CLOCK_SKIP + Math.floor((Date.now() - T0) / 60000); }
 function nowStr() { const m = nowMin() % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
 function ampm(t) { if (!t) return ""; const [h, m] = t.split(":").map(Number); let hh = h % 12; if (hh === 0) hh = 12; return (h < 12 ? "오전 " : "오후 ") + hh + ":" + String(m).padStart(2, "0"); }
 function statusTime() { const m = nowMin() % 1440; let h = Math.floor(m / 60) % 12; if (h === 0) h = 12; return h + ":" + String(m % 60).padStart(2, "0"); }
@@ -1137,13 +1176,15 @@ function unlock() {
 }
 
 /* ───────── 홈 ───────── */
-const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["sms", "메시지"], ["kakao", "카톡"], ["phone", "전화"], ["cal", "일정"]];
+const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["cal", "일정"]];
+const DOCK = [["sms", "메시지"], ["kakao", "카톡"], ["phone", "전화"]];
 function goHome() {
   S.view = "home"; S.params = {}; closeOverlay();
   showOnly("home"); L.app.innerHTML = "";
   renderHome();
   setGuide("앱을 눌러 열어보세요 · 아래 막대를 누르면 홈으로 와요");
 }
+function appBtn(k, n, badge) { return `<button type="button" class="app-i" data-act="openApp" data-app="${k}">${appIcon(k)}${badge[k] ? `<b class="badge">${badge[k]}</b>` : ""}<span>${n}</span></button>`; }
 function renderHome() {
   const W = DATA.weather, clear = S.weatherClear, w = clear ? W.after : W.before;
   const anim = S.weatherAnim; S.weatherAnim = false;
@@ -1152,8 +1193,9 @@ function renderHome() {
    <div class="home"><div class="widget"><div><div class="w-time">${statusTime()}</div><div class="w-date">${todayShort}</div></div>
    <div class="w-wx"><div><div class="t" id="wxT">${anim ? W.before.temp : w.temp}</div><div class="s" id="wxS">${esc(W.place.split(" ").pop())} · ${anim ? W.before.text : w.text}</div></div>
    <div class="wx ${anim ? "cloudy" : clear ? "clear" : "cloudy"}" id="wxI"><i class="sun"></i><i class="cl c2"></i><i class="cl c1"></i></div></div></div>
-   <div class="apps">${APPS.map(([k, n]) => `<button type="button" class="app-i" data-act="openApp" data-app="${k}">${appIcon(k)}${badge[k] ? `<b class="badge">${badge[k]}</b>` : ""}<span>${n}</span></button>`).join("")}</div>
-   <div class="dots"><i class="on"></i><i></i></div><div class="searchpill">${IC.searchF}검색</div></div>`;
+   <div class="apps">${APPS.map(([k, n]) => appBtn(k, n, badge)).join("")}</div>
+   <div class="dots"><i class="on"></i><i></i></div><div class="searchpill">${IC.searchF}검색</div>
+   <div class="dock">${DOCK.map(([k, n]) => appBtn(k, n, badge)).join("")}</div></div>`;
   if (anim) setTimeout(() => {
     const wi = $("#wxI"); if (!wi) return; wi.classList.remove("cloudy"); wi.classList.add("animate");
     setTimeout(() => { const t = $("#wxT"), s = $("#wxS"); if (t) { t.textContent = W.after.temp; t.parentElement.classList.add("fade-in"); } if (s) s.textContent = `${W.place.split(" ").pop()} · ${W.after.text}`; }, 900);
@@ -1232,12 +1274,11 @@ function renderKMsgs(r, freshId, jump) {
 function renderKBottom(animChoice) {
   const box = $("#kBottom"); if (!box) return;
   const isP = S.params.id === DATA.partner.kakao;
-  if (S.choiceOpen && isP) {
-    box.innerHTML = `<div class="kchoice ${animChoice ? "rise" : ""}"><small>답장을 골라주세요</small>${DATA.script.choices.map((c, i) => `<button type="button" data-act="choice" data-i="${i}">${esc(fill(c))}</button>`).join("")}</div>`;
-    return;
-  }
-  box.innerHTML = `${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
-   <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><div class="kfield"><span>메시지 입력</span><i>☺</i></div><span class="ksend">#</span></div>`;
+  const old = $("#kIn"), val = old ? old.value : "", hadFocus = old && document.activeElement === old;
+  const chips = S.choiceOpen && isP ? `<div class="kchoice ${animChoice ? "rise" : ""}"><small>골라도 되고, 직접 쳐서 보내도 돼요</small>${DATA.script.choices.map((c, i) => `<button type="button" data-act="choice" data-i="${i}">${esc(fill(c))}</button>`).join("")}</div>` : "";
+  box.innerHTML = `${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
+   <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><input id="kIn" class="kfield" type="text" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="메시지 입력"><button type="button" class="ksend" data-act="kSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></div>`;
+  const inp = $("#kIn"); inp.value = val; if (hadFocus) inp.focus();
 }
 function addKakao(roomId, msg, opts = {}) {
   const r = kRoom(roomId); if (!r) return;
@@ -1506,6 +1547,7 @@ function dial(name) {
 function startActive() {
   S.hadCall = true; S.flow1 = true;
   CALL.kind = S.locShared ? "second" : "first";
+  if (CALL.kind === "second" && S.locMin != null) { const need = S.locMin + DATA.timing.skipMin - nowMin(); if (need > 0) { CLOCK_SKIP += need; renderStatus(); } }
   CALL.state = "active"; CALL.i = -1; CALL.plead = -1; CALL.lock = false; CALL.t0 = Date.now();
   callShell(`<div class="call-in"><div class="call-name">${esc(DATA.partner.name)}</div><div class="call-sub" id="callTime">00:00</div>
     <div class="call-line" id="callLine"></div><div class="call-tap" id="callTapHint"></div></div>
@@ -1588,6 +1630,7 @@ function finishCall() {
   (async () => {
     await wait(1200);
     await partnerSays(DATA.script.locRequest);
+    S.locAsked = true;
     if (S.locShared) return;
     S.plusBlink = true; if (inView("kRoom", DATA.partner.kakao)) renderKBottom();
     clearTimeout(S.noLocTimer);
@@ -1596,7 +1639,13 @@ function finishCall() {
 }
 
 /* 연출 메시지 보내기 */
-async function partnerSays(lines, firstDelay = 0) {
+let sayChain = Promise.resolve();
+function partnerSays(lines, firstDelay = 0) {
+  const run = sayChain.then(() => partnerSays_(lines, firstDelay));
+  sayChain = run.catch(() => {});
+  return run;
+}
+async function partnerSays_(lines, firstDelay = 0) {
   if (firstDelay) await wait(firstDelay);
   const T = DATA.timing, room = () => inView("kRoom", DATA.partner.kakao) && renderKMsgs(kRoom(DATA.partner.kakao));
   for (const raw of lines) {
@@ -1617,21 +1666,23 @@ async function maybeFlow1() {
   if (inView("kRoom", DATA.partner.kakao)) renderKBottom(true);
   else {/* 방을 나가 있으면 다시 들어왔을 때 선택지가 보여요 */}
 }
-async function pickChoice(i) {
+async function pickChoice(i, typedLines) {
   if (!S.choiceOpen) return;
   S.choiceOpen = false; renderKBottom();
-  const c = DATA.script.choices[i];
-  if (!/^\(.*\)$/.test(c.trim())) addKakao(DATA.partner.kakao, { me: true, text: c });
+  if (!typedLines) {
+    const c = DATA.script.choices[i];
+    if (!/^\(.*\)$/.test(c.trim())) addKakao(DATA.partner.kakao, { me: true, text: c });
+  }
   await wait(700);
   const ac = DATA.script.afterChoice;
-  await partnerSays(Array.isArray(ac[0]) ? (ac[i] || ac[0]) : ac);
+  await partnerSays(typedLines || (Array.isArray(ac[0]) ? (ac[i] || ac[0]) : ac));
   await wait(1200);
   if (!S.hadCall && !CALL.state) { CALL.incoming = true; incomingCall(); }
 }
-async function shareLocation() {
+async function shareLocation(byText) {
   if (S.locShared) { toast("이미 위치를 공유했어요"); return; }
-  S.locShared = true; S.plusBlink = false; S.plusOpen = false; clearTimeout(S.noLocTimer);
-  addKakao(DATA.partner.kakao, { me: true, loc: true });
+  S.locShared = true; S.locMin = nowMin(); S.plusBlink = false; S.plusOpen = false; clearTimeout(S.noLocTimer);
+  if (!byText) addKakao(DATA.partner.kakao, { me: true, loc: true });
   renderKBottom();
   await wait(1000);
   await partnerSays(DATA.script.locAfter);
@@ -1639,6 +1690,45 @@ async function shareLocation() {
   addSms("payment", { text: DATA.script.payment.text }, DATA.script.payment.from);
   S.loc5Done = true;
 }
+
+/* 자유 대화 */
+const hasKey = (text, keys) => (keys || []).some(k => text.includes(k));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function stage() { return S.secondDone ? "together" : S.locShared ? "going" : "before"; }
+let lastReply = "";
+function chatReply(text) {
+  const t = text.replace(/\s+/g, " ").trim(), st = stage();
+  for (const r of DATA.script.chat) {
+    const hit = r.exact ? r.exact.includes(t.replace(/[.!?~ㅠㅜ]+$/, "")) : hasKey(t, r.keys);
+    if (!hit) continue;
+    const pool = r[st] || r.replies; if (!pool) continue;
+    let c = pick(pool); if (pool.length > 1 && c.join() === lastReply) c = pool.find(x => x.join() !== lastReply);
+    lastReply = c.join(); return c;
+  }
+  const pool = DATA.script.chatFallback[st];
+  let c = pick(pool); if (pool.length > 1 && c.join() === lastReply) c = pool.find(x => x.join() !== lastReply);
+  lastReply = c.join(); return c;
+}
+function sendKakao() {
+  const inp = $("#kIn"); if (!inp) return;
+  const text = inp.value.trim(); if (!text) return;
+  inp.value = "";
+  const id = S.params.id;
+  if (S.plusOpen) { S.plusOpen = false; renderKBottom(); }
+  addKakao(id, { me: true, text });
+  if (id !== DATA.partner.kakao) return;
+  const P = DATA.script;
+  if (S.choiceOpen) {
+    const tc = P.typedChoice;
+    const lines = hasKey(text, tc.care.keys) ? tc.care.lines : hasKey(text, tc.angry.keys) ? tc.angry.lines : tc.other.lines;
+    pickChoice(0, lines); return;
+  }
+  if (!S.locShared && S.locAsked && hasKey(text, P.placeWords)) { shareLocation(true); return; }
+  partnerSays(chatReply(text));
+}
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.id === "kIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); sendKakao(); }
+});
 
 /* ───────── 화면 끄기 ───────── */
 $("#offBtn").addEventListener("click", async () => {
@@ -1679,6 +1769,7 @@ screenEl.addEventListener("click", e => {
     kakao() { S.plusOpen = false; open("kakao"); },
     kRoom() { S.plusOpen = false; open("kRoom", { id: d.id }); },
     choice() { pickChoice(+d.i); },
+    kSend() { sendKakao(); },
     plus() { S.plusOpen = !S.plusOpen; renderKBottom(); const b = $("#kMsgs"); if (b) b.scrollTop = b.scrollHeight; },
     plusAlbum() { toast("보낼 사진을 고르지 않았어요"); },
     plusCam() { toast("카메라를 쓸 수 없어요"); },
