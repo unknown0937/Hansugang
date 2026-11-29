@@ -91,14 +91,16 @@ const DATA = {
 
   /* ───── 문자 ───── */
   sms: [
-    { id: "sugang_sms", name: "한수강", unread: 2, msgs: [
+    { id: "sugang_sms", name: "한수강", unread: 4, msgs: [   // 문자는 차단을 깜빡해서 처음부터 보여요
       { date: "11월 27일 (금) 오후 11:02" },
       { t: "23:02", text: "나와 집 앞" },
       { t: "23:03", me: true, text: "ㅋㅋ 잠옷인데" },
       { t: "23:03", text: "그래서 나오라고" },
       { date: "오늘 오전 11:02" },
       { t: "11:02", text: "카톡 씹냐" },
-      { t: "16:30", text: "전화 받아" }
+      { t: "16:30", text: "전화 받아" },
+      { t: "16:44", text: "카톡 읽어" },
+      { t: "16:47", text: "카톡 차단했냐" }
     ]},
     { id: "doyun", name: "010-4821-7730", unread: 3, msgs: [
       { date: "오늘 오후 3:47" },
@@ -188,8 +190,8 @@ const DATA = {
   /* ───── 갤러리 (img = 맨 아래 IMAGES 이름, 위에서부터 최신) ───── */
   gallery: [
     { img: "g_draw",  title: "열받아서 그림", date: "2026-11-29", place: "우리 집" },
-    { img: "g_ring2", title: "시합 끝나고 (이겼대)", date: "2026-11-07", place: "마포 무에타이 체육관" },
-    { img: "g_ring1", title: "스파링 끝나고 찍지 말라는데 찍음", date: "2026-10-14", place: "마포 무에타이 체육관" },
+    { img: "g_ring2", title: "시합 끝나고", date: "2026-11-07", place: "마포 무에타이 체육관" },
+    { img: "g_ring1", title: "시합 끝나고", date: "2026-11-07", place: "마포 무에타이 체육관" },
     { img: "wall",    title: "200일 · 찍지 말라더니 포즈 잡음", date: "2026-09-11", place: "우리 집 앞 편의점" }
   ],
 
@@ -209,9 +211,10 @@ const DATA = {
       send1: "아 몰라 어제 한수강 미친놈이 사람 패가지고 지구대 갔어",
       reply1: ["엥 미친놈", "그래서 뭐래?"],
       send2: "차단해서 모르겠어",
-      reply2: ["[3초]그래도 뭐라 하는지는 들어봐야 하는 거 아니냐"],
-      cta: "한수강 차단 해제"
+      reply2: ["[3초]그래도 뭐라 하는지는 들어봐야 하는 거 아니냐"]
     },
+    /* 카톡이 차단된 동안 수강이가 문자로 계속 보내는 말 (everySec초마다 하나씩, 차단 풀면 멈춰요) */
+    smsWhileBlocked: { everySec: 25, lines: ["카톡 읽으라고", "{호칭}", "차단 풀어", "읽을 때까지 계속 보낸다", "카톡 읽어"] },
     /* 수강이 카톡방을 처음 열면 */
     open: ["읽었네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가기만 해봐", "어제 건 내가 잘못했어 됐어??", "[3초]아니 이게 아니라", "진짜 잘못했어"],
     choices: ["…손은 괜찮아?", "(아무말도 하지 않는다)"],
@@ -1045,7 +1048,7 @@ const S = {
 function buildRooms(src) {
   return src.map((r, i) => {
     const room = { id: r.id, name: r.name, group: !!r.group, members: r.members || 0, avatar: r.avatar || "", unread: r.unread || 0, msgs: [], lastSeq: 1000 - i, hue: (i * 67 + 20) % 360,
-      quiet: !r.alert && r.id !== DATA.partner.kakao && r.id !== DATA.partner.sms };  // quiet = 오래된 안 읽음: 배지만, 잠금화면 알림엔 안 나옴
+      alert: !!r.alert, quiet: !r.alert && r.id !== DATA.partner.kakao && r.id !== DATA.partner.sms };  // quiet = 오래된 안 읽음: 배지만, 잠금화면 알림엔 안 나옴
     let date = null;
     r.msgs.forEach(m => {
       if (m.date) { date = m.date; room.msgs.push({ id: "m" + (++S.mid), sep: true, date: m.date }); return; }
@@ -1060,7 +1063,7 @@ function initState() {
   S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed", quiet: c.name !== DATA.partner.name }));
   S.blocked = !!DATA.blockedAtStart; S.haramStep = 0; S.haramPrefill = ""; S.haramCTA = false;
   if (S.blocked) {
-    [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => {
+    [kRoom(DATA.partner.kakao)].forEach(r => {
       if (!r || !r.unread) return;
       const others = r.msgs.filter(m => !m.sep && !m.me).slice(-r.unread), ids = new Set(others.map(m => m.id));
       let cut = r.msgs.findIndex(m => ids.has(m.id));
@@ -1130,7 +1133,7 @@ function renderLock(empty) {
 }
 function unreadGroups() {
   const g = [], P = DATA.partner;
-  S.kakao.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "kakao", id: r.id, title: r.group ? `${r.name} (${r.members})` : r.name, text: (r.group ? m.from + ": " : "") + preview(m), count: r.unread, t: m.t, pri: r.id === P.kakao ? 3 : 0 }); } });
+  S.kakao.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "kakao", id: r.id, title: r.group ? `${r.name} (${r.members})` : r.name, text: (r.group ? m.from + ": " : "") + preview(m), count: r.unread, t: m.t, pri: r.alert ? 4 : r.id === P.kakao ? 3 : 0 }); } });
   const byName = {};
   S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet && !c.blocked) { const k = byName[c.name] || (byName[c.name] = { app: "call", id: c.name, title: c.name, count: 0, t: "", pri: c.name === P.name ? 2 : 0 }); k.count += c.count; const last = c.times ? c.times[c.times.length - 1] : ""; if (last > k.t) k.t = last; } });
   Object.values(byName).forEach(k => { k.text = `부재중 전화 ${k.count}건`; g.push(k); });
@@ -1181,6 +1184,7 @@ async function runFlood() {
   box.remove();
   renderLockSum(true);
   S.flooding = false; updateOffBtn();
+  smsWhileBlocked();
   setGuide("잠금화면을 눌러 잠금을 해제하세요");
 }
 
@@ -1326,9 +1330,8 @@ function renderKBottom(animChoice) {
   }
   const prefill = S.params.id === "haram" && S.haramPrefill;
   const old = $("#kIn"), val = prefill ? S.haramPrefill : old && !old.readOnly ? old.value : "", hadFocus = old && document.activeElement === old;
-  const cta = S.params.id === "haram" && S.haramCTA && S.blocked ? `<button type="button" class="kcta rise" data-act="unblock">${esc(DATA.script.haram.cta)}</button>` : "";
   const chips = S.choiceOpen && isP ? `<div class="kchoice ${animChoice ? "rise" : ""}"><small>골라도 되고, 직접 쳐서 보내도 돼요</small>${DATA.script.choices.map((c, i) => `<button type="button" data-act="choice" data-i="${i}">${esc(fill(c))}</button>`).join("")}</div>` : "";
-  box.innerHTML = `${cta}${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
+  box.innerHTML = `${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
    <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><input id="kIn" class="kfield" type="text" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="메시지 입력"><button type="button" class="ksend" data-act="kSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></div>`;
   const inp = $("#kIn"); inp.value = val; inp.readOnly = !!prefill; inp.classList.toggle("pre", !!prefill);
   const sb = box.querySelector(".ksend"); if (sb) sb.classList.toggle("blink", !!prefill);
@@ -1433,7 +1436,7 @@ function galViewer(i) {
   const g = DATA.gallery[i]; const d = new Date(g.date + "T00:00:00");
   overlay(`<div class="gv"><div class="gv-top"><button class="back" type="button" data-act="galClose">${IC.back}</button><div class="tx"><b>${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일</b><small>${WD[d.getDay()]}요일</small></div></div>
     <div class="gv-img"><img src="${galImg(g)}" alt="${esc(g.title)}"><button type="button" class="gv-nav p" data-act="galGo" data-i="${i - 1}" ${i <= 0 ? "disabled" : ""} aria-label="이전">${IC.back}</button><button type="button" class="gv-nav n" data-act="galGo" data-i="${i + 1}" ${i >= list.length - 1 ? "disabled" : ""} aria-label="다음">${IC.next}</button></div>
-    <div class="gv-bot"><b>${esc(fill(g.title))}</b><p>${IC.pinF}${esc(g.place)}</p></div></div>`);
+    <div class="gv-bot"></div></div>`);
 }
 
 /* ───────── 메모 ───────── */
@@ -1770,6 +1773,17 @@ function showEnding() {
   $("#homebar").hidden = true; $("#offBtn").hidden = true; setGuide("");
 }
 
+/* 차단 중에도 문자는 계속 온다 */
+async function smsWhileBlocked() {
+  if (S.smsLoop) return; S.smsLoop = true;
+  const W = DATA.script.smsWhileBlocked; if (!W) return;
+  for (const text of W.lines) {
+    await wait(W.everySec * 1000);
+    if (!S.blocked) return;
+    addSms(DATA.partner.sms, { text });
+  }
+}
+
 /* 하람 → 차단 해제 */
 async function haramNext() {
   const H = DATA.script.haram;
@@ -1780,8 +1794,7 @@ async function haramNext() {
   } else if (S.haramStep === 1) {
     S.haramStep = 2;
     await partnerSays(H.reply2, 0, "haram");
-    S.haramCTA = true; if (inView("kRoom", "haram")) renderKBottom();
-    setGuide("한수강 차단을 해제해 보세요");
+    setGuide("한수강 카톡방에 들어가서 차단을 해제해 보세요");
   }
 }
 function askUnblock() {
