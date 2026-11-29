@@ -38,6 +38,7 @@ const DATA = {
     after:  { temp: "7°", text: "맑음", sub: "최고 8° · 최저 1° · 구름이 걷혔어요" }
   },
 
+  blockedAtStart: true,               // true = 처음엔 한수강이 차단된 상태로 시작 (카톡·문자·부재중이 안 보여요)
   partner: { name: "한수강", phone: "010-3141-0927", kakao: "sugang", sms: "sugang_sms" },
 
   /* ───── 카톡 ───── */
@@ -74,13 +75,9 @@ const DATA = {
       { t: "12:06", text: "전화 좀 받아" },
       { t: "16:41", text: "{호칭} 읽으라고" }
     ]},
-    { id: "haram", name: "하람", unread: 0, msgs: [
+    { id: "haram", name: "하람", unread: 1, alert: true, msgs: [   // alert = 잠금화면에 알림으로 떠요
       { date: "2026년 11월 29일 일요일" },
-      { t: "09:40", me: true, text: "아니 한수강 미친놈이 어제 사람 패서 지구대 갔어" },
-      { t: "09:41", from: "하람", text: "엥 미친놈인가" },
-      { t: "09:41", from: "하람", text: "왜 그랬대?" },
-      { t: "09:45", me: true, text: "몰라 미친놈" },
-      { t: "09:45", me: true, text: "진짜 헤어져야 하나" }
+      { t: "16:46", text: "뭔일이야?" }
     ]},
     { id: "mom", name: "엄마", unread: 2, msgs: [
       { date: "2026년 11월 27일 금요일" },
@@ -207,6 +204,14 @@ const DATA = {
   },
   /* 대사 앞에 [4초] 처럼 쓰면 그 메시지 전에 4초 동안 아무것도 안 치고 멈췄다가 보내요 */
   script: {
+    /* 하람이와의 대화 (send = 입력창에 미리 써져 있어서 전송만 누르면 돼요) */
+    haram: {
+      send1: "아 몰라 어제 한수강 미친놈이 사람 패가지고 지구대 갔어",
+      reply1: ["엥 미친놈", "그래서 뭐래?"],
+      send2: "차단해서 모르겠어",
+      reply2: ["[3초]그래도 뭐라 하는지는 들어봐야 하는 거 아니냐"],
+      cta: "한수강 차단 해제"
+    },
     /* 수강이 카톡방을 처음 열면 */
     open: ["읽었네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가기만 해봐", "어제 건 내가 잘못했어 됐어??", "[3초]아니 이게 아니라", "진짜 잘못했어"],
     choices: ["…손은 괜찮아?", "(아무말도 하지 않는다)"],
@@ -559,6 +564,15 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .kfield:focus{box-shadow:0 0 0 1.5px rgba(254,229,0,.5)}
 .ksend{flex:none;width:2.1em;height:2.1em;border-radius:50%;background:var(--kk-yellow);display:flex;align-items:center;justify-content:center}
 .ksend svg{width:1.05em;height:1.05em;fill:#3a1d1d}
+.kk-blk{font-size:.68em;font-weight:500;color:#ff8a7a;border:1px solid rgba(255,138,122,.5);border-radius:.4em;padding:0 .35em}
+.kblock{display:flex;flex-direction:column;align-items:center;gap:.6em;padding:.4em 0 .2em;text-align:center}
+.kblock p{margin:0;font-size:.8em;color:#9a9a9a;line-height:1.5}
+.kblock button,.kcta{background:var(--kk-yellow);color:#191919;font-weight:700;border-radius:.8em;padding:.7em 1.2em;font-size:.9em}
+.kcta{display:block;width:100%;margin-bottom:.6em;animation:blinkY 1.4s ease-in-out infinite}
+.kfield.pre{color:#fff;background:#3a3a2a;box-shadow:0 0 0 1.5px rgba(254,229,0,.45)}
+.ksend.blink{animation:blinkY 1s ease-in-out infinite}
+.ub-flood .lk-card{background:rgba(28,28,32,.96);box-shadow:0 .3em 1em rgba(0,0,0,.45)}
+.ub-flood{position:absolute;left:.6em;right:.6em;top:3.6em;height:58%;z-index:76;display:flex;flex-direction:column;gap:.35em;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .kchoice{display:flex;flex-direction:column;gap:.45em;padding-top:.1em;margin-bottom:.6em}
 .kchoice small{font-size:.72em;color:#9a9a9a;padding-left:.2em}
 .kchoice button{background:#2c2c2c;border-radius:.8em;padding:.68em .9em;text-align:left;font-size:.9em;border:1px solid #3c3c3c}
@@ -1031,7 +1045,7 @@ const S = {
 function buildRooms(src) {
   return src.map((r, i) => {
     const room = { id: r.id, name: r.name, group: !!r.group, members: r.members || 0, avatar: r.avatar || "", unread: r.unread || 0, msgs: [], lastSeq: 1000 - i, hue: (i * 67 + 20) % 360,
-      quiet: r.id !== DATA.partner.kakao && r.id !== DATA.partner.sms };  // quiet = 오래된 안 읽음: 배지만, 잠금화면 알림엔 안 나옴
+      quiet: !r.alert && r.id !== DATA.partner.kakao && r.id !== DATA.partner.sms };  // quiet = 오래된 안 읽음: 배지만, 잠금화면 알림엔 안 나옴
     let date = null;
     r.msgs.forEach(m => {
       if (m.date) { date = m.date; room.msgs.push({ id: "m" + (++S.mid), sep: true, date: m.date }); return; }
@@ -1044,6 +1058,17 @@ function initState() {
   S.kakao = buildRooms(DATA.kakao);
   S.sms = buildRooms(DATA.sms);
   S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed", quiet: c.name !== DATA.partner.name }));
+  S.blocked = !!DATA.blockedAtStart; S.haramStep = 0; S.haramPrefill = ""; S.haramCTA = false;
+  if (S.blocked) {
+    [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => {
+      if (!r || !r.unread) return;
+      const others = r.msgs.filter(m => !m.sep && !m.me).slice(-r.unread), ids = new Set(others.map(m => m.id));
+      let cut = r.msgs.findIndex(m => ids.has(m.id));
+      while (cut > 0 && r.msgs[cut - 1].sep) cut--;
+      r.held = r.msgs.slice(cut); r.heldUnread = r.unread; r.msgs = r.msgs.slice(0, cut); r.unread = 0;
+    });
+    S.calls.forEach(c => { if (c.name === DATA.partner.name) c.blocked = true; });
+  }
   S.memos = JSON.parse(JSON.stringify(DATA.memos));
   S.recent = [...DATA.naver.recent];
   S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today };
@@ -1055,7 +1080,7 @@ const lastOther = r => [...r.msgs].reverse().find(m => !m.sep && !m.me);
 function preview(m) { if (!m) return ""; if (m.deleted) return "삭제된 메시지입니다."; if (m.loc) return "위치 공유"; return fill(m.text).replace(/\n/g, " "); }
 function shortDate(d) { const mm = /(\d+)월 (\d+)일/.exec(d || ""); return mm ? `${mm[1]}월 ${mm[2]}일` : ""; }
 function listTime(r) { const m = lastMsg(r); if (!m) return ""; if (!m.date || m.date === todayFull || /^오늘/.test(m.date)) return ampm(m.t); const sd = shortDate(m.date); const yd = new Date(TODAY); yd.setDate(yd.getDate() - 1); if (sd === `${yd.getMonth() + 1}월 ${yd.getDate()}일`) return "어제"; return sd; }
-const missedUnread = () => S.calls.filter(c => c.type === "missed" && c.unread).reduce((a, c) => a + c.count, 0);
+const missedUnread = () => S.calls.filter(c => c.type === "missed" && c.unread && !c.blocked).reduce((a, c) => a + c.count, 0);
 const kakaoUnread = () => S.kakao.reduce((a, r) => a + r.unread, 0);
 const smsUnread = () => S.sms.reduce((a, r) => a + r.unread, 0);
 
@@ -1107,7 +1132,7 @@ function unreadGroups() {
   const g = [], P = DATA.partner;
   S.kakao.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "kakao", id: r.id, title: r.group ? `${r.name} (${r.members})` : r.name, text: (r.group ? m.from + ": " : "") + preview(m), count: r.unread, t: m.t, pri: r.id === P.kakao ? 3 : 0 }); } });
   const byName = {};
-  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet) { const k = byName[c.name] || (byName[c.name] = { app: "call", id: c.name, title: c.name, count: 0, t: "", pri: c.name === P.name ? 2 : 0 }); k.count += c.count; const last = c.times ? c.times[c.times.length - 1] : ""; if (last > k.t) k.t = last; } });
+  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet && !c.blocked) { const k = byName[c.name] || (byName[c.name] = { app: "call", id: c.name, title: c.name, count: 0, t: "", pri: c.name === P.name ? 2 : 0 }); k.count += c.count; const last = c.times ? c.times[c.times.length - 1] : ""; if (last > k.t) k.t = last; } });
   Object.values(byName).forEach(k => { k.text = `부재중 전화 ${k.count}건`; g.push(k); });
   S.sms.forEach(r => { if (r.unread > 0 && !r.quiet) { const m = lastOther(r) || {}; g.push({ app: "sms", id: r.id, title: r.name, text: preview(m), count: r.unread, t: m.t, pri: r.id === P.sms ? 1 : 0 }); } });
   return g.sort((a, b) => b.pri - a.pri || String(b.t).localeCompare(String(a.t)));
@@ -1129,7 +1154,7 @@ function floodItems() {
   const push = (app, title, text, t) => items.push({ app, title, text, t, count: 1 });
   S.kakao.forEach(r => { if (r.quiet || !r.unread) return; let n = r.unread; const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-n).forEach(m => push("kakao", r.group ? `${r.name} (${r.members})` : r.name, (r.group ? m.from + ": " : "") + preview(m), m.t)); });
   S.sms.forEach(r => { if (r.quiet || !r.unread) return; const others = r.msgs.filter(m => !m.sep && !m.me); others.slice(-r.unread).forEach(m => push("sms", r.name, preview(m), m.t)); });
-  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet) (c.times || []).forEach(t => push("call", c.name, "부재중 전화", t)); });
+  S.calls.forEach(c => { if (c.type === "missed" && c.unread && !c.quiet && !c.blocked) (c.times || []).forEach(t => push("call", c.name, "부재중 전화", t)); });
   return items.sort((a, b) => String(a.t).localeCompare(String(b.t)));
 }
 let buzzTimer = null, buzzAmp = 0;
@@ -1247,7 +1272,7 @@ VIEWS.kakao = () => {
   return `<div class="app kk"><div class="kk-head"><button class="back" type="button" data-act="home">${IC.back}</button><div class="kk-title">채팅</div>
    <div class="kk-icons">${IC.search}${IC.chatplus}${IC.gear}</div></div>
    <div class="scroll">${rooms.map(r => `<button type="button" class="kk-row" data-act="kRoom" data-id="${r.id}">${avatarHTML(r.avatar, r.name, r.hue)}
-     <div class="kk-mid"><div class="kk-name">${esc(r.name)}${r.group ? `<em>${r.members}</em>` : ""}</div><div class="kk-prev">${esc(preview(lastMsg(r)))}</div></div>
+     <div class="kk-mid"><div class="kk-name">${esc(r.name)}${r.group ? `<em>${r.members}</em>` : ""}${S.blocked && r.id === DATA.partner.kakao ? `<span class="kk-blk">차단</span>` : ""}</div><div class="kk-prev">${esc(preview(lastMsg(r)))}</div></div>
      <div class="kk-side"><div class="kk-time">${listTime(r)}</div>${r.unread ? `<span class="kk-badge">${r.unread > 99 ? "99+" : r.unread}</span>` : ""}</div></button>`).join("")}</div>
    <nav class="kk-tabs"><i>${IC.contact.replace("<svg", '<svg stroke-linejoin="round"')}</i><i class="on">${IC.chatplus}</i><i>${IC.search}</i><i>${IC.menu}</i><i>${IC.gear}</i></nav></div>`;
 };
@@ -1261,8 +1286,9 @@ VIEWS.kRoom = ({ id }) => {
 AFTER.kRoom = ({ id }) => {
   const r = kRoom(id); if (!r) return;
   if (r.unread) { r.unread = 0; }
+  if (id === "haram" && S.haramStep === 0 && !S.haramPrefill) S.haramPrefill = DATA.script.haram.send1;
   renderKMsgs(r, null, true); renderKBottom();
-  if (id === DATA.partner.kakao) maybeFlow1();
+  if (id === DATA.partner.kakao && !S.blocked) maybeFlow1();
 };
 function sameSender(a, b) { return a && b && !a.sep && !b.sep && a.me === b.me && a.from === b.from; }
 function sameGroup(a, b) { return a && b && !a.sep && !b.sep && a.me === b.me && a.from === b.from && a.t === b.t; }
@@ -1283,7 +1309,7 @@ function renderKMsgs(r, freshId, jump) {
     if (m.me) html += `<div class="km me ${first ? "first" : ""} ${pop}"><div class="col"><div class="line">${content}${time}</div>${react}</div></div>`;
     else html += `<div class="km ${first ? "first" : ""} ${pop}"><div class="kav">${first ? avatarHTML(r.group ? "" : r.avatar, m.from, r.group ? (m.from.charCodeAt(0) * 7) % 360 : r.hue) : ""}</div><div class="col">${first ? `<div class="from">${esc(m.from)}</div>` : ""}<div class="line">${content}${time}</div>${react}</div></div>`;
   });
-  if (S.typing && r.id === DATA.partner.kakao) {
+  if (S.typing && r.id === S.typingRoom) {
     const lm = lastMsg(r); const first = !(lm && !lm.me);
     html += `<div class="km ${first ? "first" : ""}"><div class="kav">${first ? avatarHTML(r.avatar, r.name, r.hue) : ""}</div><div class="col">${first ? `<div class="from">${esc(r.name)}</div>` : ""}<div class="line"><div class="bub typing"><i></i><i></i><i></i></div></div></div></div>`;
   }
@@ -1294,11 +1320,19 @@ function renderKMsgs(r, freshId, jump) {
 function renderKBottom(animChoice) {
   const box = $("#kBottom"); if (!box) return;
   const isP = S.params.id === DATA.partner.kakao;
-  const old = $("#kIn"), val = old ? old.value : "", hadFocus = old && document.activeElement === old;
+  if (isP && S.blocked) {
+    box.innerHTML = `<div class="kblock"><p>차단한 친구예요. 차단을 해제하면 그동안 온 메시지를 볼 수 있어요.</p><button type="button" data-act="unblock">차단 해제</button></div>`;
+    return;
+  }
+  const prefill = S.params.id === "haram" && S.haramPrefill;
+  const old = $("#kIn"), val = prefill ? S.haramPrefill : old && !old.readOnly ? old.value : "", hadFocus = old && document.activeElement === old;
+  const cta = S.params.id === "haram" && S.haramCTA && S.blocked ? `<button type="button" class="kcta rise" data-act="unblock">${esc(DATA.script.haram.cta)}</button>` : "";
   const chips = S.choiceOpen && isP ? `<div class="kchoice ${animChoice ? "rise" : ""}"><small>골라도 되고, 직접 쳐서 보내도 돼요</small>${DATA.script.choices.map((c, i) => `<button type="button" data-act="choice" data-i="${i}">${esc(fill(c))}</button>`).join("")}</div>` : "";
-  box.innerHTML = `${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
+  box.innerHTML = `${cta}${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
    <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><input id="kIn" class="kfield" type="text" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="메시지 입력"><button type="button" class="ksend" data-act="kSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></div>`;
-  const inp = $("#kIn"); inp.value = val; if (hadFocus) inp.focus();
+  const inp = $("#kIn"); inp.value = val; inp.readOnly = !!prefill; inp.classList.toggle("pre", !!prefill);
+  const sb = box.querySelector(".ksend"); if (sb) sb.classList.toggle("blink", !!prefill);
+  if (hadFocus && !prefill) inp.focus();
 }
 function addKakao(roomId, msg, opts = {}) {
   const r = kRoom(roomId); if (!r) return;
@@ -1378,7 +1412,7 @@ function renderSMsgs(r, freshId, jump) {
 /* ───────── 전화 ───────── */
 VIEWS.phone = () => `<div class="app"><div class="nav"><button class="back" type="button" data-act="home">${IC.back}</button><span class="ph-seg"><span><i class="on">전체</i><i>부재중</i></span></span><span class="ms-edit">편집</span></div>
   <div class="big">최근 통화</div>
-  <div class="scroll">${S.calls.map(c => `<div class="ph-row"><div class="ph-mid"><b class="${c.type === "missed" ? "miss" : ""}">${esc(c.name)}${c.count > 1 ? ` (${c.count})` : ""}</b>
+  <div class="scroll">${S.calls.filter(c => !c.blocked).map(c => `<div class="ph-row"><div class="ph-mid"><b class="${c.type === "missed" ? "miss" : ""}">${esc(c.name)}${c.count > 1 ? ` (${c.count})` : ""}</b>
     <small>${c.type === "missed" ? IC.missArrow : c.type === "in" ? IC.inArrow : IC.outArrow}휴대전화${c.dur ? " · " + esc(c.dur) : c.type === "missed" ? " · 부재중" : ""}</small></div>
     <span class="ph-when">${esc(c.when)}</span><button type="button" class="ph-call" data-act="dial" data-name="${esc(c.name)}" aria-label="${esc(c.name)}에게 전화">${IC.phone}</button></div>`).join("")}</div>
   <nav class="ph-tabs"><i>${IC.starF}즐겨찾기</i><i class="on">${IC.clock}최근 통화</i><i>${IC.contact}연락처</i><i>${IC.keypad}키패드</i><i>${IC.voicemail}음성 사서함</i></nav></div>`;
@@ -1571,6 +1605,7 @@ function restorePrev() {
 }
 function acceptCall() { clearTimeout(CALL.ringT); buzz(false); startActive(); }
 function dial(name) {
+  if (S.blocked && name === DATA.partner.name) { toast("차단을 해제해야 걸 수 있어요"); return; }
   if (name !== DATA.partner.name) { toast("통화 연결이 되지 않아요"); return; }
   if (CALL.state) return;
   clearTimeout(S.callbackTimer); S.callbackTimer = null;
@@ -1674,22 +1709,22 @@ function finishCall() {
 
 /* 연출 메시지 보내기 */
 let sayChain = Promise.resolve();
-function partnerSays(lines, firstDelay = 0) {
-  const run = sayChain.then(() => partnerSays_(lines, firstDelay));
+function partnerSays(lines, firstDelay = 0, roomId) {
+  const run = sayChain.then(() => partnerSays_(lines, firstDelay, roomId));
   sayChain = run.catch(() => {});
   return run;
 }
-async function partnerSays_(lines, firstDelay = 0) {
+async function partnerSays_(lines, firstDelay = 0, roomId = DATA.partner.kakao) {
   if (firstDelay) await wait(firstDelay);
-  const T = DATA.timing, room = () => inView("kRoom", DATA.partner.kakao) && renderKMsgs(kRoom(DATA.partner.kakao));
+  const T = DATA.timing, room = () => inView("kRoom", roomId) && renderKMsgs(kRoom(roomId));
   for (const raw of lines) {
     const mm = /^\[(\d+(?:\.\d+)?)초\]\s*/.exec(raw);
     const text = mm ? raw.slice(mm[0].length) : raw;
     await wait(mm ? +mm[1] * 1000 : rand(T.pauseMin, T.pauseMax) * 1000);
-    S.typing = true; room();
+    S.typing = true; S.typingRoom = roomId; room();
     await wait(Math.min(T.typeMax * 1000, T.typeBase * 1000 + fill(text).length * T.typePerChar * 1000));
     S.typing = false;
-    addKakao(DATA.partner.kakao, { text });
+    addKakao(roomId, { text });
   }
 }
 async function maybeFlow1() {
@@ -1735,6 +1770,48 @@ function showEnding() {
   $("#homebar").hidden = true; $("#offBtn").hidden = true; setGuide("");
 }
 
+/* 하람 → 차단 해제 */
+async function haramNext() {
+  const H = DATA.script.haram;
+  if (S.haramStep === 0) {
+    S.haramStep = 1;
+    await partnerSays(H.reply1, 0, "haram");
+    S.haramPrefill = H.send2; if (inView("kRoom", "haram")) renderKBottom();
+  } else if (S.haramStep === 1) {
+    S.haramStep = 2;
+    await partnerSays(H.reply2, 0, "haram");
+    S.haramCTA = true; if (inView("kRoom", "haram")) renderKBottom();
+    setGuide("한수강 차단을 해제해 보세요");
+  }
+}
+function askUnblock() {
+  confirmBox(`${DATA.partner.name}님을 차단 해제할까요?`, "차단한 동안 받은 메시지와 전화 기록이 모두 표시돼요.", "차단 해제", unblock);
+}
+async function unblock() {
+  if (!S.blocked) return;
+  S.blocked = false; S.haramCTA = false;
+  [kRoom(DATA.partner.kakao), sRoom(DATA.partner.sms)].forEach(r => { if (r && r.held) { r.msgs = r.msgs.concat(r.held); r.unread += r.heldUnread; r.held = null; r.lastSeq = 100000 + (++S.seq); } });
+  S.calls.forEach(c => { c.blocked = false; });
+  const items = floodItems();
+  if (S.view && S.view !== "home") render(false); else renderHome();
+  toast("차단을 해제했어요");
+  if (!items.length) return;
+  const box = document.createElement("div"); box.className = "ub-flood"; screenEl.appendChild(box);
+  const slow = [820, 680, 540, 430, 340, 260, 200];
+  for (let i = 0; i < items.length; i++) {
+    const el = document.createElement("div"); el.innerHTML = lockCard({ ...items[i], id: "" }, "drop");
+    box.prepend(el.firstElementChild);
+    while (box.children.length > 7) box.lastElementChild.remove();
+    const remain = items.length - 1 - i;
+    await wait(remain >= 7 ? 105 + Math.random() * 40 : slow[remain]);
+  }
+  await wait(700);
+  box.style.transition = "opacity .6s"; box.style.opacity = "0";
+  await wait(600); box.remove();
+  if (S.view && S.view !== "home") render(false); else renderHome();
+  setGuide("한수강 카톡방을 열어보세요");
+}
+
 /* 자유 대화 */
 const hasKey = (text, keys) => (keys || []).some(k => text.includes(k));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -1760,6 +1837,7 @@ function sendKakao() {
   const id = S.params.id;
   if (S.plusOpen) { S.plusOpen = false; renderKBottom(); }
   addKakao(id, { me: true, text });
+  if (id === "haram" && S.haramPrefill) { S.haramPrefill = ""; renderKBottom(); haramNext(); return; }
   if (id !== DATA.partner.kakao) return;
   const P = DATA.script;
   if (S.choiceOpen) {
@@ -1807,6 +1885,7 @@ screenEl.addEventListener("click", e => {
     kRoom() { S.plusOpen = false; open("kRoom", { id: d.id }); },
     choice() { pickChoice(+d.i); },
     kSend() { sendKakao(); },
+    unblock() { askUnblock(); },
     galOpen() { galViewer(+d.i); },
     galGo() { galViewer(+d.i); },
     galClose() { closeOverlay(); },
