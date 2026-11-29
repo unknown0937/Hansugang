@@ -121,7 +121,7 @@ const DATA = {
   /* ───── 전화 기록 (위가 최신) ───── */
   calls: [
     { name: "한수강", type: "missed", times: ["00:05","02:48","07:12","10:25","12:07","13:40","14:31","15:58","16:39"], when: "오후 4:39" },
-    { name: "010-4821-7730", type: "missed", times: ["15:50"], when: "오후 3:50" },
+    { name: "010-4821-7730", type: "missed", times: ["15:50"], when: "오후 3:50", unread: false },
     { name: "엄마", type: "in", when: "어제", dur: "4분 12초" },
     { name: "한수강", type: "out", when: "금요일", dur: "1시간 24분" },
     { name: "한수강", type: "in", when: "목요일", dur: "37분" },
@@ -214,6 +214,8 @@ const DATA = {
       reply2: ["[3초]그래도 뭐라 하는지는 들어봐야 하는 거 아니냐"]
     },
     /* 카톡이 차단된 동안 수강이가 문자로 계속 보내는 말 (everySec초마다 하나씩, 차단 풀면 멈춰요) */
+    /* 카톡이 차단된 동안 수강이 전화가 잠깐 울렸다 끊겨요 (잠금 해제 후 몇 초 뒤) */
+    callsWhileBlocked: [35, 85],
     smsWhileBlocked: { everySec: 25, lines: ["카톡 읽으라고", "{호칭}", "차단 풀어", "읽을 때까지 계속 보낸다", "카톡 읽어"] },
     /* 수강이 카톡방을 처음 열면 */
     open: ["읽었네", "{호칭}", "씨발 너 어디야", "[4초]하 미안 근데 너 왜 집에 없어?", "나가기만 해봐", "어제 건 내가 잘못했어 됐어??", "[3초]아니 이게 아니라", "진짜 잘못했어"],
@@ -574,6 +576,13 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .kcta{display:block;width:100%;margin-bottom:.6em;animation:blinkY 1.4s ease-in-out infinite}
 .kfield.pre{color:#fff;background:#3a3a2a;box-shadow:0 0 0 1.5px rgba(254,229,0,.45)}
 .ksend.blink{animation:blinkY 1s ease-in-out infinite}
+.callban{position:absolute;left:.6em;right:.6em;top:.5em;z-index:72;border-radius:2em;background:rgba(44,44,48,.97);padding:.55em .6em;display:flex;align-items:center;gap:.6em;box-shadow:0 .6em 1.6em rgba(0,0,0,.5);transform:translateY(-140%);transition:transform .4s cubic-bezier(.2,.9,.3,1.1);pointer-events:none}
+.callban.on{transform:none}
+.cb-av{width:2.5em;height:2.5em;flex:none}.cb-av .av{width:100%;height:100%;border-radius:50%}
+.cb-tx{flex:1;min-width:0}.cb-tx b{display:block;font-size:.9em}.cb-tx span{font-size:.74em;color:var(--l2)}
+.callban i{flex:none;width:2.3em;height:2.3em;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.callban i svg{width:1.1em;height:1.1em;fill:#fff}
+.cb-no{background:var(--red)}.cb-no svg{transform:rotate(135deg)}.cb-ok{background:var(--green)}
 .ub-flood .lk-card{background:rgba(28,28,32,.96);box-shadow:0 .3em 1em rgba(0,0,0,.45)}
 .ub-flood{position:absolute;left:.6em;right:.6em;top:3.6em;height:58%;z-index:76;display:flex;flex-direction:column;gap:.35em;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .kchoice{display:flex;flex-direction:column;gap:.45em;padding-top:.1em;margin-bottom:.6em}
@@ -1060,7 +1069,8 @@ function buildRooms(src) {
 function initState() {
   S.kakao = buildRooms(DATA.kakao);
   S.sms = buildRooms(DATA.sms);
-  S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed", quiet: c.name !== DATA.partner.name }));
+  // 부재중 전화는 잠금화면 알림 없이 전화 앱 배지로만 (unread: false 면 배지에도 안 셈)
+  S.calls = DATA.calls.map((c, i) => ({ ...c, id: "c" + i, count: c.times ? c.times.length : 1, unread: c.type === "missed" && c.unread !== false, quiet: true }));
   S.blocked = !!DATA.blockedAtStart; S.haramStep = 0; S.haramPrefill = ""; S.haramCTA = false;
   if (S.blocked) {
     [kRoom(DATA.partner.kakao)].forEach(r => {
@@ -1070,7 +1080,6 @@ function initState() {
       while (cut > 0 && r.msgs[cut - 1].sep) cut--;
       r.held = r.msgs.slice(cut); r.heldUnread = r.unread; r.msgs = r.msgs.slice(0, cut); r.unread = 0;
     });
-    S.calls.forEach(c => { if (c.name === DATA.partner.name) c.blocked = true; });
   }
   S.memos = JSON.parse(JSON.stringify(DATA.memos));
   S.recent = [...DATA.naver.recent];
@@ -1185,6 +1194,7 @@ async function runFlood() {
   renderLockSum(true);
   S.flooding = false; updateOffBtn();
   smsWhileBlocked();
+  (DATA.script.callsWhileBlocked || []).forEach(sec => setTimeout(ringBrief, sec * 1000));
   setGuide("잠금화면을 눌러 잠금을 해제하세요");
 }
 
@@ -1608,7 +1618,7 @@ function restorePrev() {
 }
 function acceptCall() { clearTimeout(CALL.ringT); buzz(false); startActive(); }
 function dial(name) {
-  if (S.blocked && name === DATA.partner.name) { toast("차단을 해제해야 걸 수 있어요"); return; }
+  if (S.blocked && name === DATA.partner.name) { toast("먼저 한수강 카톡방에서 차단을 해제해 보세요"); return; }
   if (name !== DATA.partner.name) { toast("통화 연결이 되지 않아요"); return; }
   if (CALL.state) return;
   clearTimeout(S.callbackTimer); S.callbackTimer = null;
@@ -1782,6 +1792,24 @@ async function smsWhileBlocked() {
     if (!S.blocked) return;
     addSms(DATA.partner.sms, { text });
   }
+}
+
+/* 잠깐 울렸다 끊기는 전화 */
+function ringBrief() {
+  if (!S.blocked) return;
+  if (S.screen !== "on" || CALL.state || S.ended) { setTimeout(ringBrief, 6000); return; }
+  const el = document.createElement("div"); el.className = "callban";
+  el.innerHTML = `<div class="cb-av">${avatarHTML("profile_sugang")}</div><div class="cb-tx"><b>${esc(DATA.partner.name)}</b><span>휴대전화</span></div><i class="cb-no">${IC.phone}</i><i class="cb-ok">${IC.phone}</i>`;
+  screenEl.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("on"));
+  setTimeout(() => {
+    el.classList.remove("on"); setTimeout(() => el.remove(), 500);
+    const now = nowStr();
+    let c = S.calls.find(x => x.name === DATA.partner.name && x.type === "missed");
+    if (c && S.calls.indexOf(c) === 0) { c.times.push(now); c.count++; c.when = ampm(now); c.unread = true; }
+    else S.calls.unshift({ id: "c" + Date.now(), name: DATA.partner.name, type: "missed", times: [now], when: ampm(now), count: 1, unread: true, quiet: true });
+    if (S.view === "home") renderHome(); else if (S.view === "phone") render(false);
+  }, 2800);
 }
 
 /* 하람 → 차단 해제 */
