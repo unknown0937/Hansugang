@@ -310,6 +310,8 @@ const DATA = {
     },
     /* 직접 쳐서 보내면 수강이가 답해요. 위에서부터 keys 중 하나라도 들어 있으면 그 답 (여러 개면 랜덤)
        단계별 답: before = 위치 보내기 전 / going = 수강이가 오는 중 / together = 만난 뒤 */
+    /* "그만 좋아해" / "좋아하지 마" 라고 하면 */
+    stopLove: ["싫은데ㅋㅋ", "[2초]그건 니가 정하는 거 아니야"],
     /* "나 좋아해?" / "나 사랑해?" 라고 물으면 */
     askLove: { first: ["응ㅋㅋㅋ"], again: { like: ["또?", "좋아한다니까ㅋㅋ"], love: ["또?", "사랑한다니까ㅋㅋ"] } },
     chat: [
@@ -2105,6 +2107,8 @@ function stage() { return S.secondDone ? "together" : S.locShared ? "going" : "b
 let lastReply = "";
 function chatReply(text) {
   const t = text.replace(/\s+/g, " ").trim(), st = stage();
+  // "그만 좋아해" / "좋아하지 마" : 싫은데ㅋㅋ / 그건 니가 정하는 거 아니야
+  if (/그만\s*(좋아|사랑)|(좋아|사랑)하지\s*마/.test(t)) return DATA.script.stopLove;
   // "나 좋아해?" / "나 사랑해?" : 처음엔 응ㅋㅋㅋ, 또 물으면 또? / ~한다니까ㅋㅋ
   const ask = /(나|날)\s*(좋아|사랑)/.exec(t);
   if (ask && /\?|해$|하냐|함$|하지/.test(t)) {
