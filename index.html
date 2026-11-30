@@ -208,11 +208,13 @@ const DATA = {
 
   /* ───── 지갑 (등록된 카드) ───── */
   wallet: [
-    { name: "내 체크카드", holder: "{이름}", last4: "4821", color: "linear-gradient(135deg,#3a6df0,#1b3fae)", spent: 86400,
-      tx: [ { date: "11월 27일", name: "편의점", amount: 4500 }, { date: "11월 24일", name: "카페", amount: 6300 }, { date: "11월 19일", name: "교통", amount: 75600 } ] },
-    { name: "한수강 가족카드", holder: "한수강", last4: "0927", color: "linear-gradient(135deg,#2b2b2f,#0c0c0e)", spent: 128280,
+    { name: "내 체크카드", holder: "{이름}", last4: "4821", color: "linear-gradient(135deg,#3a6df0,#1b3fae)", spent: 20450,
+      tx: [ { date: "11월 27일", name: "편의점", amount: 4500 }, { date: "11월 24일", name: "카페", amount: 6300 }, { date: "11월 19일", name: "교통", amount: 9650 } ] },
+    { name: "한수강 가족카드", holder: "한수강", last4: "0927", color: "linear-gradient(135deg,#2b2b2f,#0c0c0e)", spent: 199712,
       tx: [
+        { date: "11월 28일", name: "옷가게 홍대", amount: 59000 },
         { date: "11월 27일", name: "드럭스토어 홍대점", amount: 34500 },
+        { date: "11월 26일", name: "배달", amount: 12432 },
         { date: "11월 25일", name: "카페 오후세시", amount: 12800 },
         { date: "11월 22일", name: "영화관 신촌", amount: 28000 },
         { date: "11월 20일", name: "편의점", amount: 6780 },
@@ -586,7 +588,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .app-i span{font-size:.74em;font-weight:700;color:#fff;text-shadow:0 0 .5em rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.65);white-space:nowrap}
 .badge{position:absolute;top:-.35em;right:-.45em;min-width:1.45em;height:1.45em;padding:0 .38em;border-radius:1em;background:var(--red);color:#fff;font-size:.78em;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
 .app-i:active .icon{filter:brightness(.7)}
-.dots{display:flex;gap:.45em;justify-content:center;margin-top:auto;margin-bottom:.9em}
+.apps2{margin-top:auto;margin-bottom:1em}
+.dots{display:flex;gap:.45em;justify-content:center;margin-bottom:.9em}
 .dots i{width:.42em;height:.42em;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}
 .dock{display:flex;justify-content:space-around;padding:.8em .6em .55em;margin:0 -.35em 2.3em;border-radius:2em;background:rgba(40,40,46,.45);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
 .dock .app-i{width:25%}
@@ -1172,7 +1175,7 @@ function appIcon(kind, mini) {
     sms: ['linear-gradient(#5df27a,#1fc544)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3.5c5 0 9 3.3 9 7.5s-4 7.5-9 7.5c-1 0-2-.1-2.9-.4L5 20l1-3.4C4.2 15.2 3 13.2 3 11c0-4.2 4-7.5 9-7.5z"/></svg>'],
     kakao: ['#fee500', '<svg viewBox="0 0 24 24"><path fill="#3a1d1d" d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-.8 0-1.6-.1-2.4-.2L5.5 20.5l1.1-3.9C4.4 15.3 3 13.3 3 11c0-3.9 4-7 9-7z"/></svg>'],
     phone: ['linear-gradient(#5df27a,#1fc544)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>'],
-    toss: ['linear-gradient(160deg,#3d8bff,#0050ff)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 5h12v3h-4.5v11h-3V8H6z"/></svg>'],
+    toss: ['#fff', '<svg viewBox="0 0 24 24"><defs><linearGradient id="tzg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0044dd"/><stop offset="1" stop-color="#4aa3ff"/></linearGradient></defs><path fill="url(#tzg)" d="M5.6 16.9 16.4 4.9c.9-1 2.6-.4 2.6 1v10.6c0 1.3-1 2.3-2.2 2.4L7 19.6c-1.6.1-2.5-1.6-1.4-2.7z"/></svg>'],
     wallet: ['linear-gradient(160deg,#2e2e33,#0b0b0d)', '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="5" rx="1.5" fill="#ffcc4d"/><rect x="3" y="9" width="18" height="5" rx="1.5" fill="#30d158"/><rect x="3" y="12" width="18" height="7" rx="1.5" fill="#0a84ff"/></svg>'],
     cal: ['#fff', `<svg viewBox="0 0 24 24"><text x="12" y="8.2" text-anchor="middle" font-size="5.2" font-weight="700" fill="#ff3b30" font-family="Noto Sans KR,sans-serif">${WD[TODAY.getDay()]}요일</text><text x="12" y="20.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#111" font-family="Noto Sans KR,sans-serif">${TODAY.getDate()}</text></svg>`]
   }[kind];
@@ -1413,7 +1416,8 @@ function unlock() {
 }
 
 /* ───────── 홈 ───────── */
-const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["cal", "일정"], ["toss", "토스"], ["wallet", "지갑"]];
+const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["cal", "일정"]];
+const APPS2 = [["toss", "토스"], ["wallet", "지갑"]];   // 얼굴 안 가리게 아래쪽 줄
 const DOCK = [["sms", "메시지"], ["kakao", "카톡"], ["phone", "전화"], ["gallery", "갤러리"]];
 function goHome() {
   S.view = "home"; S.params = {}; closeOverlay();
@@ -1431,6 +1435,7 @@ function renderHome() {
    <div class="w-wx"><div><div class="t" id="wxT">${anim ? W.before.temp : w.temp}</div><div class="s" id="wxS">${esc(W.place.split(" ").pop())} · ${anim ? W.before.text : w.text}</div></div>
    <div class="wx ${anim ? "cloudy" : clear ? "clear" : "cloudy"}" id="wxI"><i class="sun"></i><i class="cl c2"></i><i class="cl c1"></i></div></div></div>
    <div class="apps">${APPS.map(([k, n]) => appBtn(k, n, badge)).join("")}</div>
+   <div class="apps apps2">${APPS2.map(([k, n]) => appBtn(k, n, badge)).join("")}</div>
    <div class="dots"><i class="on"></i><i></i></div><div class="searchpill">${IC.searchF}검색</div>
    <div class="dock">${DOCK.map(([k, n]) => appBtn(k, n, badge)).join("")}</div></div>`;
   if (anim) setTimeout(() => {
