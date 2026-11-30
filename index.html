@@ -237,6 +237,7 @@ const DATA = {
   /* ───── 연출 대사 ───── */
   timing: {
     missSec: 7, callbackSec: 20, noLocSec: 3,   // missSec = 수강이 전화가 울리다 끊기기까지 (초)
+    hungUpNoLocSec: 10,                  // 전화 끊어버린 뒤 위치 안 보내면 몇 초 뒤 재촉
     arriveSec: 180,                      // 위치를 보낸 뒤 수강이 마지막 전화가 오기까지 (초, 180 = 3분 · 그동안 자유롭게 카톡 가능)
     skipMin: 0,                          // 마지막 전화 때 시계를 더 넘기고 싶으면 분 단위로 (0 = 실제로 흐른 5분 그대로)
     pauseMin: 2.5, pauseMax: 4,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
@@ -284,6 +285,9 @@ const DATA = {
     endingMissed: ["받아"],
     callback: ["{호칭}", "[3초]전화 걸어", "안 걸면 서울 다 뒤져서라도 찾아낸다"],
     locRequest: ["위치 보내"],
+    /* 통화 중 붙잡는 말 3번 다 나온 뒤에 또 끊으면 진짜 끊기고 */
+    hungUp: ["씨발 장난하냐", "[2초]많이 화났어?", "너 쪽으로 갈게", "위치 보내"],
+    hungUpNoLoc: ["서울 다 뒤져서라도 찾아낼 거니까 빨리 보내라"],
     noLoc: ["…", "[3초]싫으면 말든가", "근데 밖이면 춥잖아", "[2초]이거 진짜 걱정돼서 하는 말이야"],
     locAfter: ["[바로]지금 간다"],
     /* 카톡 차단을 풀기 전에 내가 수강이한테 걸면 (말하고 수강이가 끊어요) */
@@ -1902,17 +1906,17 @@ function callEnd() {
   const lines = callLines();
   if (CALL.i < lines.length - 1) {
     // 할 말 다 하기 전에 끊으려 하면: 붙잡는 말 → 그 뒤 하던 말 계속
-    if (CALL.kind !== "first" || CALL.plead >= DATA.script.plead.length - 1 || CALL.pleading) return;
+    if (CALL.kind !== "first" || CALL.pleading) return;
+    if (CALL.plead >= DATA.script.plead.length - 1) { finishCall(true); return; }   // 붙잡아도 또 끊으면 진짜 끊김
     CALL.plead++; CALL.pleading = true; clearTimeout(CALL.autoT);
     const text = DATA.script.plead[CALL.plead]; showLine(text, true);
-    if (CALL.plead >= DATA.script.plead.length - 1) { const e = $("#cEnd"); if (e) e.classList.add("dim"); }
     const T = DATA.timing;
     CALL.autoT = setTimeout(() => { CALL.pleading = false; callAdvance(); }, Math.min(T.lineMax, T.lineBase + fill(text).length * T.linePerChar) * 1000);
     return;
   }
   finishCall();
 }
-function finishCall() {
+function finishCall(hungUp) {
   const kind = CALL.kind, secs = Math.floor((Date.now() - CALL.t0) / 1000);
   clearInterval(CALL.timer); clearTimeout(CALL.autoT);
   CALL.state = null; L.call.hidden = true; L.call.innerHTML = ""; $("#homebar").hidden = false;
@@ -1927,11 +1931,12 @@ function finishCall() {
   restorePrev();
   (async () => {
     await wait(1200);
-    await partnerSays(DATA.script.locRequest);
+    await partnerSays(hungUp ? DATA.script.hungUp : DATA.script.locRequest);
     S.locAsked = true;
     if (S.locShared) return;
     S.plusBlink = true; if (inView("kRoom", DATA.partner.kakao)) renderKBottom();
     clearTimeout(S.noLocTimer);
+    if (hungUp) S.noLocTimer = setTimeout(() => { if (!S.locShared) partnerSays(DATA.script.hungUpNoLoc); }, DATA.timing.hungUpNoLocSec * 1000);
     // 위치를 보낼 때까지 수강이는 아무 말도 안 하고 기다려요
   })();
 }
