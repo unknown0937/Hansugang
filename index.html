@@ -1931,7 +1931,7 @@ function finishCall() {
     if (S.locShared) return;
     S.plusBlink = true; if (inView("kRoom", DATA.partner.kakao)) renderKBottom();
     clearTimeout(S.noLocTimer);
-    S.noLocTimer = setTimeout(() => { if (!S.locShared && !S.noLocDone) { S.noLocDone = true; partnerSays(DATA.script.noLoc); } }, DATA.timing.noLocSec * 1000);
+    // 위치를 보낼 때까지 수강이는 아무 말도 안 하고 기다려요
   })();
 }
 
@@ -2127,6 +2127,7 @@ function sendKakao() {
     pickChoice(0, lines); return;
   }
   if (!S.locShared && S.locAsked && hasKey(text, P.placeWords)) { shareLocation(true); return; }
+  if (!S.locShared && S.locAsked) return;   // 위치 보내기 전까지는 답하지 않아요
   const money = /추워|춥|추운|얼어/.test(text) ? "cold" : /배고|배 고/.test(text) ? "hungry" : null;
   if (money) { sendMoney(money); return; }
   partnerSays(chatReply(text), 0, undefined, stage() === "going");
