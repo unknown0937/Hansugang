@@ -679,6 +679,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ksend svg{width:1.05em;height:1.05em;fill:#3a1d1d}
 .kk-blk{font-size:.68em;font-weight:500;color:#ff8a7a;border:1px solid rgba(255,138,122,.5);border-radius:.4em;padding:0 .35em}
 .kblock{display:flex;flex-direction:column;align-items:center;gap:.6em;padding:.4em 0 .2em;text-align:center}
+.kblock button.off{opacity:.35}
 .kblock p{margin:0;font-size:.8em;color:#9a9a9a;line-height:1.5}
 .kblock button,.kcta{background:var(--kk-yellow);color:#191919;font-weight:700;border-radius:.8em;padding:.7em 1.2em;font-size:.9em}
 .kcta{display:block;width:100%;margin-bottom:.6em;animation:blinkY 1.4s ease-in-out infinite}
@@ -1458,7 +1459,7 @@ function renderKBottom(animChoice) {
   const box = $("#kBottom"); if (!box) return;
   const isP = S.params.id === DATA.partner.kakao;
   if (isP && S.blocked) {
-    box.innerHTML = `<div class="kblock"><button type="button" data-act="unblock">차단 해제</button><p>차단 해제하면 밀린 연락이 쏟아져요</p></div>`;
+    box.innerHTML = `<div class="kblock"><button type="button" data-act="unblock" class="${S.haramDone ? "" : "off"}">차단 해제</button><p>차단 해제하면 밀린 연락이 쏟아져요</p></div>`;
     return;
   }
   const prefill = S.params.id === "haram" && S.haramPrefill;
@@ -1957,10 +1958,12 @@ async function haramNext() {
   } else if (S.haramStep === 1) {
     S.haramStep = 2;
     await partnerSays(H.reply2, 0, "haram");
+    S.haramDone = true; if (inView("kRoom", DATA.partner.kakao)) renderKBottom();
     setGuide("한수강 카톡방에 들어가서 차단을 해제해 보세요");
   }
 }
 function askUnblock() {
+  if (!S.haramDone) { toast("하람이 카톡부터 확인해 보세요"); return; }
   confirmBox(`${DATA.partner.name}님을 차단 해제할까요?`, "차단 해제하면 밀린 연락이 쏟아져요", "차단 해제", unblock);
 }
 async function unblock() {
