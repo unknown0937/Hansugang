@@ -187,6 +187,40 @@ const DATA = {
     }
   },
 
+  /* ───── 토스 (내 통장) ───── */
+  toss: {
+    account: "토스뱅크 통장",
+    balance: 284300,
+    tx: [   // 위가 최신 · amount 가 + 면 들어온 돈
+      { date: "11월 28일", name: "한수강", amount: 50000, memo: "택시 타고 들어가" },
+      { date: "11월 27일", name: "편의점", amount: -4500 },
+      { date: "11월 25일", name: "엄마", amount: 300000, memo: "용돈" },
+      { date: "11월 24일", name: "카페", amount: -6300 },
+      { date: "11월 21일", name: "한수강", amount: 30000, memo: "밥 사 먹어" }
+    ],
+    /* 추워 / 배고파 라고 치면 수강이가 보내는 돈 */
+    send: {
+      amount: 10000,
+      cold:   { memo: "편의점이라도 들어가", reply: "편의점이라도 들어가 있어" },
+      hungry: { memo: "뭐 사 먹어", reply: "그걸로 뭐 사 먹어" }
+    }
+  },
+
+  /* ───── 지갑 (등록된 카드) ───── */
+  wallet: [
+    { name: "내 체크카드", holder: "{이름}", last4: "4821", color: "linear-gradient(135deg,#3a6df0,#1b3fae)", spent: 86400,
+      tx: [ { date: "11월 27일", name: "편의점", amount: 4500 }, { date: "11월 24일", name: "카페", amount: 6300 }, { date: "11월 19일", name: "교통", amount: 75600 } ] },
+    { name: "한수강 가족카드", holder: "한수강", last4: "0927", color: "linear-gradient(135deg,#2b2b2f,#0c0c0e)", spent: 128280,
+      tx: [
+        { date: "11월 27일", name: "드럭스토어 홍대점", amount: 34500 },
+        { date: "11월 25일", name: "카페 오후세시", amount: 12800 },
+        { date: "11월 22일", name: "영화관 신촌", amount: 28000 },
+        { date: "11월 20일", name: "편의점", amount: 6780 },
+        { date: "11월 18일", name: "서점 광화문", amount: 21000 },
+        { date: "11월 15일", name: "택시", amount: 25200 }
+      ] }
+  ],
+
   /* ───── 갤러리 (img = 맨 아래 IMAGES 이름, 위에서부터 최신) ───── */
   gallery: [
     { img: "g_draw",  title: "열받아서 그림", date: "2026-11-29", place: "우리 집" },
@@ -841,6 +875,33 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .gv-bot p{margin:.25em 0 0;font-size:.8em;color:var(--l2);display:flex;gap:.3em;justify-content:center;align-items:center}
 .gv-bot svg{width:.9em;height:.9em;fill:var(--l2)}
 
+/* 토스 · 지갑 */
+.tz-card{margin:.4em var(--gx) 0;border-radius:1.2em;background:#1c1d22;padding:1.1em 1.2em}
+.tz-card small{font-size:.8em;color:var(--l2)}
+.tz-card b{display:block;font-size:1.8em;margin:.2em 0 .7em;font-variant-numeric:tabular-nums}
+.tz-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.tz-btns span{text-align:center;font-size:.84em;padding:.6em;border-radius:.7em;background:#2b2d35}
+.tz-btns span+span{background:#3182f6;font-weight:700}
+.tz-h{margin:1.3em var(--gx) .5em;font-size:.95em}
+.tz-list{padding:0 var(--gx) 2em}
+.tz-row{display:flex;align-items:center;gap:.75em;padding:.6em 0}
+.tz-row.fresh{animation:pop .4s both}
+.tz-av{flex:none;width:2.4em;height:2.4em;border-radius:50%;background:#2b2d35;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9em}
+.tz-mid{flex:1;min-width:0}
+.tz-mid b{display:block;font-size:.92em;font-weight:500}
+.tz-mid small{display:block;font-size:.74em;color:var(--l2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tz-amt{flex:none;font-size:.92em;font-weight:700;font-variant-numeric:tabular-nums}
+.tz-amt.in{color:#4b9bff}
+.wl-stack{padding:.2em var(--gx) 2em;display:flex;flex-direction:column;gap:.8em}
+.wl-card{position:relative;display:block;width:100%;aspect-ratio:1.586;max-width:100%;border-radius:1em;color:#fff;text-align:left;box-shadow:0 .4em 1.2em rgba(0,0,0,.45);overflow:hidden}
+.wl-card.big1{width:calc(100% - 2*var(--gx));margin:.4em var(--gx) 0}
+.wl-name{position:absolute;left:1.1em;top:1em;font-weight:700;font-size:.95em}
+.wl-chip{position:absolute;left:1.1em;top:3.2em;width:2.2em;height:1.6em;border-radius:.3em;background:linear-gradient(135deg,#e8c879,#b8913c)}
+.wl-no{position:absolute;left:1.1em;bottom:2.3em;font-size:.9em;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.wl-holder{position:absolute;left:1.1em;bottom:.9em;font-size:.74em;opacity:.8}
+.wl-sum{margin:1.1em var(--gx) .3em}
+.wl-sum small{font-size:.8em;color:var(--l2)}
+.wl-sum b{display:block;font-size:1.7em;margin-top:.15em;font-variant-numeric:tabular-nums}
 /* 메모 */
 .mo{background:var(--bg)}
 .mo-list{margin:0 var(--gx);border-radius:.9em;background:var(--bg2);overflow:hidden}
@@ -1111,6 +1172,8 @@ function appIcon(kind, mini) {
     sms: ['linear-gradient(#5df27a,#1fc544)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3.5c5 0 9 3.3 9 7.5s-4 7.5-9 7.5c-1 0-2-.1-2.9-.4L5 20l1-3.4C4.2 15.2 3 13.2 3 11c0-4.2 4-7.5 9-7.5z"/></svg>'],
     kakao: ['#fee500', '<svg viewBox="0 0 24 24"><path fill="#3a1d1d" d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-.8 0-1.6-.1-2.4-.2L5.5 20.5l1.1-3.9C4.4 15.3 3 13.3 3 11c0-3.9 4-7 9-7z"/></svg>'],
     phone: ['linear-gradient(#5df27a,#1fc544)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>'],
+    toss: ['linear-gradient(160deg,#3d8bff,#0050ff)', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6 5h12v3h-4.5v11h-3V8H6z"/></svg>'],
+    wallet: ['linear-gradient(160deg,#2e2e33,#0b0b0d)', '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="5" rx="1.5" fill="#ffcc4d"/><rect x="3" y="9" width="18" height="5" rx="1.5" fill="#30d158"/><rect x="3" y="12" width="18" height="7" rx="1.5" fill="#0a84ff"/></svg>'],
     cal: ['#fff', `<svg viewBox="0 0 24 24"><text x="12" y="8.2" text-anchor="middle" font-size="5.2" font-weight="700" fill="#ff3b30" font-family="Noto Sans KR,sans-serif">${WD[TODAY.getDay()]}요일</text><text x="12" y="20.5" text-anchor="middle" font-size="12.5" font-weight="400" fill="#111" font-family="Noto Sans KR,sans-serif">${TODAY.getDate()}</text></svg>`]
   }[kind];
   return `<div class="icon" style="background:${m[0]}${mini ? ";width:100%;height:100%;border-radius:0;box-shadow:none" : ""}">${m[1]}</div>`;
@@ -1196,6 +1259,7 @@ function initState() {
     const [h, mi] = (m.t || "0:0").split(":").map(Number); return ((y * 100 + mo) * 100 + da) * 10000 + h * 100 + mi; };
   S.kakao.concat(S.sms).forEach(r => { r.lastSeq = ord(r); });
   S.memos = JSON.parse(JSON.stringify(DATA.memos));
+  S.toss = { balance: DATA.toss.balance, tx: DATA.toss.tx.map(t => ({ ...t })) };
   S.recent = [...DATA.naver.recent];
   S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today };
 }
@@ -1349,7 +1413,7 @@ function unlock() {
 }
 
 /* ───────── 홈 ───────── */
-const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["cal", "일정"]];
+const APPS = [["map", "지도"], ["naver", "네이버"], ["memo", "메모"], ["cal", "일정"], ["toss", "토스"], ["wallet", "지갑"]];
 const DOCK = [["sms", "메시지"], ["kakao", "카톡"], ["phone", "전화"], ["gallery", "갤러리"]];
 function goHome() {
   S.view = "home"; S.params = {}; closeOverlay();
@@ -1469,7 +1533,7 @@ function renderKBottom(animChoice) {
   box.innerHTML = `${chips}${S.plusOpen ? `<div class="plus-sheet"><button type="button" data-act="plusAlbum"><span class="pi" style="background:#4caf7a">${IC.album}</span>앨범</button><button type="button" data-act="plusCam"><span class="pi" style="background:#3d8bfd">${IC.camF}</span>카메라</button><button type="button" class="loc ${S.plusBlink && isP ? "blinkring" : ""}" data-act="plusLoc"><span class="pi" style="background:#f0a030">${IC.pinF}</span>위치</button></div>` : ""}
    <div class="kr-input"><button type="button" class="kplus ${S.plusBlink && isP && !S.plusOpen ? "blink" : ""}" data-act="plus" aria-label="더보기">${S.plusOpen ? IC.plus.replace("<svg", '<svg style="transform:rotate(45deg)"') : IC.plus}</button><input id="kIn" class="kfield" type="text" placeholder="메시지 입력" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="메시지 입력"><button type="button" class="ksend" data-act="kSend" aria-label="전송"><svg viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-2.5-6.5z"/></svg></button></div>`;
   const inp = $("#kIn"); inp.value = val; inp.readOnly = !!prefill; inp.classList.toggle("pre", !!prefill);
-  const locked = !!(isP && S.openPhase); inp.disabled = locked; box.classList.toggle("locked", locked);
+  const locked = !!(isP && (S.openPhase || S.silent)); inp.disabled = locked; box.classList.toggle("locked", locked);
   const sb = box.querySelector(".ksend"); if (sb) sb.classList.toggle("blink", !!prefill);
   if (hadFocus && !prefill) inp.focus({ preventScroll: true });
 }
@@ -1511,7 +1575,7 @@ function notify(app, id, title, text) {
 }
 $("#banner").addEventListener("click", e => {
   const b = e.currentTarget; b.classList.remove("on");
-  if (b.dataset.app === "kakao") open("kRoom", { id: b.dataset.id }); else open("sRoom", { id: b.dataset.id });
+  if (b.dataset.app === "kakao") open("kRoom", { id: b.dataset.id }); else if (b.dataset.app === "toss") open("toss"); else open("sRoom", { id: b.dataset.id });
 });
 function refreshBadges() { if (S.screen === "on" && S.view === "home") renderHome(); }
 
@@ -1575,6 +1639,27 @@ function galViewer(i) {
 }
 
 /* ───────── 메모 ───────── */
+/* ───────── 토스 · 지갑 ───────── */
+const won = n => (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("ko-KR") + "원";
+VIEWS.toss = () => {
+  const T = S.toss;
+  return `<div class="app tz"><div class="nav"><button class="back" type="button" data-act="home">${IC.back}</button><span class="nav-c">토스</span><span></span></div>
+   <div class="scroll"><div class="tz-card"><small>${esc(fill(NAME.full))}의 ${esc(DATA.toss.account)}</small><b>${won(T.balance)}</b><div class="tz-btns"><span>채우기</span><span>보내기</span></div></div>
+   <h4 class="tz-h">최근 내역</h4>
+   <div class="tz-list">${T.tx.map(t => `<div class="tz-row ${t.fresh ? "fresh" : ""}"><span class="tz-av">${esc(t.name.slice(0, 1))}</span><div class="tz-mid"><b>${esc(t.name)}</b><small>${esc(t.date)}${t.memo ? " · " + esc(fill(t.memo)) : ""}</small></div><span class="tz-amt ${t.amount > 0 ? "in" : ""}">${t.amount > 0 ? "+" : ""}${won(t.amount)}</span></div>`).join("")}</div></div></div>`;
+};
+AFTER.toss = () => { S.toss.tx.forEach(t => t.fresh = false); };
+VIEWS.wallet = () => `<div class="app"><div class="nav"><button class="back" type="button" data-act="home">${IC.back}</button><span class="nav-c"></span><span></span></div>
+  <div class="big">지갑</div>
+  <div class="scroll wl-stack">${DATA.wallet.map((c, i) => `<button type="button" class="wl-card" data-act="walletCard" data-i="${i}" style="background:${c.color}"><span class="wl-name">${esc(fill(c.name))}</span><span class="wl-chip"></span><span class="wl-no">•••• ${esc(c.last4)}</span><span class="wl-holder">${esc(fill(c.holder))}</span></button>`).join("")}</div></div>`;
+VIEWS.walletCard = ({ i }) => {
+  const c = DATA.wallet[i];
+  return `<div class="app"><div class="nav"><button class="back" type="button" data-act="wallet">${IC.back}<span>지갑</span></button><span class="nav-c"></span><span></span></div>
+   <div class="scroll"><div class="wl-card big1" style="background:${c.color}"><span class="wl-name">${esc(fill(c.name))}</span><span class="wl-chip"></span><span class="wl-no">•••• ${esc(c.last4)}</span><span class="wl-holder">${esc(fill(c.holder))}</span></div>
+   <div class="wl-sum"><small>이번 달 사용 금액</small><b>${won(c.spent)}</b></div>
+   <div class="tz-list">${c.tx.map(t => `<div class="tz-row"><span class="tz-av">${esc(t.name.slice(0, 1))}</span><div class="tz-mid"><b>${esc(t.name)}</b><small>${esc(t.date)}</small></div><span class="tz-amt">-${won(t.amount)}</span></div>`).join("")}</div></div></div>`;
+};
+
 VIEWS.memo = () => `<div class="app mo"><div class="nav mo-head"><button class="back" type="button" data-act="home">${IC.back}<span>폴더</span></button></div>
   <div class="big">메모</div><div class="scroll"><div class="mo-list">${S.memos.map((m, i) => `<button type="button" class="mo-item" data-act="memoOpen" data-i="${i}"><b>${esc(fill(m.title))}</b><small><em>${esc(m.date)}</em><span>${esc(m.body ? fill(m.body).split("\n")[0] : m.check.map(c => c.text).join(", "))}</span></small></button>`).join("")}</div><div class="mo-cnt">메모 ${S.memos.length}개</div></div></div>`;
 VIEWS.memoView = ({ i }) => {
@@ -1745,7 +1830,7 @@ function acceptCall() { clearTimeout(CALL.ringT); buzz(false); startActive(); }
 function dial(name) {
   if (name !== DATA.partner.name) { toast("통화 연결이 되지 않아요"); return; }
   if (CALL.state) return;
-  if (S.openPhase) { toast("수강이 카톡부터 읽어보세요"); return; }
+  if (S.openPhase || S.silent) { toast("수강이 카톡부터 읽어보세요"); return; }
   clearTimeout(S.callbackTimer); S.callbackTimer = null;
   CALL.incoming = false;
   CALL.state = "dialing"; CALL.prev = { view: S.view, params: S.params }; updateOffBtn();
@@ -1886,11 +1971,13 @@ async function pickChoice(i, typedLines) {
   if (!typedLines) {
     const c = DATA.script.choices[i];
     if (!/^\(.*\)$/.test(c.trim())) addKakao(DATA.partner.kakao, { me: true, text: c });
+    else { S.silent = true; if (inView("kRoom", DATA.partner.kakao)) renderKBottom(); }  // 아무 말도 안 하기로 하면 전화 올 때까지 입력 잠금
   }
   await wait(700);
   const ac = DATA.script.afterChoice;
   await partnerSays(typedLines || (Array.isArray(ac[0]) ? (ac[i] || ac[0]) : ac));
   await wait(1200);
+  S.silent = false;
   if (!S.hadCall && !CALL.state) { CALL.incoming = true; incomingCall(); }
 }
 async function shareLocation(byText) {
@@ -1992,6 +2079,17 @@ async function unblock() {
   setGuide("한수강 카톡방을 열어보세요");
 }
 
+/* 수강이가 토스로 돈 보내기 */
+async function sendMoney(kind) {
+  const M = DATA.toss.send, k = M[kind];
+  await wait(DATA.timing.quickPause * 1000);
+  S.toss.balance += M.amount;
+  S.toss.tx.unshift({ date: "오늘 " + ampm(nowStr()), name: DATA.partner.name, amount: M.amount, memo: k.memo, fresh: true });
+  notify("toss", "toss", "토스", `${DATA.partner.name}님이 ${won(M.amount)}을 보냈어요`);
+  if (inView("toss")) render(false);
+  partnerSays(["[바로]" + k.reply], 500);
+}
+
 /* 자유 대화 */
 const hasKey = (text, keys) => (keys || []).some(k => text.includes(k));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -2029,6 +2127,8 @@ function sendKakao() {
     pickChoice(0, lines); return;
   }
   if (!S.locShared && S.locAsked && hasKey(text, P.placeWords)) { shareLocation(true); return; }
+  const money = /추워|춥|추운|얼어/.test(text) ? "cold" : /배고|배 고/.test(text) ? "hungry" : null;
+  if (money) { sendMoney(money); return; }
   partnerSays(chatReply(text), 0, undefined, stage() === "going");
 }
 document.addEventListener("keydown", e => {
@@ -2063,11 +2163,13 @@ screenEl.addEventListener("click", e => {
     pinDel() { if (S.pin.length) { S.pin = S.pin.slice(0, -1); pinDots(); } else { S.screen = "lock"; showOnly("lock"); renderLock(false); setGuide("잠금화면을 눌러 잠금을 해제하세요"); } },
     pinEmergency() { toast("긴급 통화는 연결하지 않아요"); },
     home() { goHome(); },
-    openApp() { const m = { map: "map", naver: "naver", memo: "memo", gallery: "gallery", sms: "sms", kakao: "kakao", phone: "phone", cal: "cal" }; S.nvSearch = false; S.smsEdit = false; S.smsSel.clear(); S.mapPop = false; if (d.app === "cal") S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today }; open(m[d.app]); },
+    openApp() { const m = { map: "map", naver: "naver", memo: "memo", gallery: "gallery", sms: "sms", kakao: "kakao", phone: "phone", cal: "cal", toss: "toss", wallet: "wallet" }; S.nvSearch = false; S.smsEdit = false; S.smsSel.clear(); S.mapPop = false; if (d.app === "cal") S.cal = { y: TODAY.getFullYear(), m: TODAY.getMonth(), sel: DATA.today }; open(m[d.app]); },
     kakao() { S.plusOpen = false; open("kakao"); },
     kRoom() { S.plusOpen = false; open("kRoom", { id: d.id }); },
     choice() { pickChoice(+d.i); },
     kSend() { sendKakao(); },
+    wallet() { open("wallet"); },
+    walletCard() { open("walletCard", { i: +d.i }); },
     kNew() { const b = $("#kMsgs"); if (b) b.scrollTop = b.scrollHeight; t.hidden = true; },
     sNew() { const b = $("#sMsgs"); if (b) b.scrollTop = b.scrollHeight; t.hidden = true; },
     unblock() { askUnblock(); },
