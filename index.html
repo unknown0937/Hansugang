@@ -204,6 +204,7 @@ const DATA = {
     arriveSec: 180,                      // 위치를 보낸 뒤 수강이 마지막 전화가 오기까지 (초, 180 = 3분 · 그동안 자유롭게 카톡 가능)
     skipMin: 0,                          // 마지막 전화 때 시계를 더 넘기고 싶으면 분 단위로 (0 = 실제로 흐른 5분 그대로)
     pauseMin: 2.5, pauseMax: 4,       // 메시지 사이에 쉬는 시간 (초, 이 사이에서 랜덤)
+    quickPause: 0.7,                     // 수강이가 오는 동안 내 카톡에 답할 때 쉬는 시간 (초)
     typeBase: 1, typePerChar: 0.1, typeMax: 4,   // '입력 중…' 시간 = 기본 + 글자수×글자당 (최대, 초)
     lineBase: 1.8, linePerChar: 0.1, lineMax: 5     // 통화 대사가 화면에 머무는 시간 = 기본 + 글자수×글자당 (최대, 초)
   },
@@ -1851,21 +1852,21 @@ function finishCall() {
 
 /* 연출 메시지 보내기 */
 let sayChain = Promise.resolve();
-function partnerSays(lines, firstDelay = 0, roomId) {
-  const run = sayChain.then(() => partnerSays_(lines, firstDelay, roomId));
+function partnerSays(lines, firstDelay = 0, roomId, quick) {
+  const run = sayChain.then(() => partnerSays_(lines, firstDelay, roomId, quick));
   sayChain = run.catch(() => {});
   return run;
 }
-async function partnerSays_(lines, firstDelay = 0, roomId = DATA.partner.kakao) {
+async function partnerSays_(lines, firstDelay = 0, roomId = DATA.partner.kakao, quick) {
   if (firstDelay) await wait(firstDelay);
   const T = DATA.timing, room = () => inView("kRoom", roomId) && renderKMsgs(kRoom(roomId));
   for (const raw of lines) {
     const now = /^\[바로\]\s*/.exec(raw);
     const mm = /^\[(\d+(?:\.\d+)?)초\]\s*/.exec(raw);
     const text = now ? raw.slice(now[0].length) : mm ? raw.slice(mm[0].length) : raw;
-    await wait(now ? 0 : mm ? +mm[1] * 1000 : rand(T.pauseMin, T.pauseMax) * 1000);
+    await wait(now ? 0 : mm ? +mm[1] * 1000 : quick ? T.quickPause * 1000 : rand(T.pauseMin, T.pauseMax) * 1000);
     S.typing = true; S.typingRoom = roomId; room();
-    await wait(now ? 500 : Math.min(T.typeMax * 1000, T.typeBase * 1000 + fill(text).length * T.typePerChar * 1000));
+    await wait(now ? 500 : quick ? 400 : Math.min(T.typeMax * 1000, T.typeBase * 1000 + fill(text).length * T.typePerChar * 1000));
     S.typing = false;
     addKakao(roomId, { text });
   }
@@ -2028,7 +2029,7 @@ function sendKakao() {
     pickChoice(0, lines); return;
   }
   if (!S.locShared && S.locAsked && hasKey(text, P.placeWords)) { shareLocation(true); return; }
-  partnerSays(chatReply(text));
+  partnerSays(chatReply(text), 0, undefined, stage() === "going");
 }
 document.addEventListener("keydown", e => {
   if (e.target && e.target.id === "kIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); sendKakao(); }
