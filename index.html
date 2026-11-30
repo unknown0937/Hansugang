@@ -310,9 +310,10 @@ const DATA = {
     },
     /* 직접 쳐서 보내면 수강이가 답해요. 위에서부터 keys 중 하나라도 들어 있으면 그 답 (여러 개면 랜덤)
        단계별 답: before = 위치 보내기 전 / going = 수강이가 오는 중 / together = 만난 뒤 */
+    /* "나 좋아해?" / "나 사랑해?" 라고 물으면 */
+    askLove: { first: ["응ㅋㅋㅋ"], again: { like: ["또?", "좋아한다니까ㅋㅋ"], love: ["또?", "사랑한다니까ㅋㅋ"] } },
     chat: [
       { keys: ["고양이", "고영희", "냥이", "야옹", "냐옹"], replies: [["야", "[2초]그거 말하지 말라고 했지"]] },
-      { keys: ["나 좋아해", "나 좋아하", "나 좋아함", "좋아해?"], replies: [["갑자기 뭔데", "[1초]나도ㅋㅋ"]] },
       { keys: ["나 예뻐", "나 이뻐", "예쁘지", "이쁘지"], replies: [["당연한 걸 왜 물어"]] },
       { exact: ["야", "야아", "야야"], replies: [["야?", "싸가지 없네ㅋㅋ", "너니까 봐줄게"]] },
       { keys: ["자기야", "자기"], replies: [["응?", "왜ㅋㅋ"]] },
@@ -2104,6 +2105,13 @@ function stage() { return S.secondDone ? "together" : S.locShared ? "going" : "b
 let lastReply = "";
 function chatReply(text) {
   const t = text.replace(/\s+/g, " ").trim(), st = stage();
+  // "나 좋아해?" / "나 사랑해?" : 처음엔 응ㅋㅋㅋ, 또 물으면 또? / ~한다니까ㅋㅋ
+  const ask = /(나|날)\s*(좋아|사랑)/.exec(t);
+  if (ask && /\?|해$|하냐|함$|하지/.test(t)) {
+    const L = DATA.script.askLove, word = ask[2] === "사랑" ? "love" : "like";
+    S.askLove = (S.askLove || 0) + 1;
+    return S.askLove === 1 ? L.first : L.again[word];
+  }
   for (const r of DATA.script.chat) {
     const hit = r.exact ? (r.exact.includes(t) || r.exact.includes(t.replace(/[.!?~ㅠㅜ]+$/, ""))) : hasKey(t, r.keys);
     if (!hit) continue;
