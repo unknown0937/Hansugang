@@ -455,9 +455,9 @@ const DATA = {
   --nv:#03c75a;
   --gx:1.4em;
   --font:"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --sw:min(calc((100vh - 128px) / 2.254), calc((100vw - 32px) / 1.08), 410px);
+  --sw:min(calc((100vh - 70px) / 2.254), calc((100vw - 32px) / 1.08), 410px);
 }
-@supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 128px) / 2.254), calc((100vw - 32px) / 1.08), 410px); } }
+@supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 70px) / 2.254), calc((100vw - 32px) / 1.08), 410px); } }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -468,7 +468,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .caption{font-size:12px;letter-spacing:.14em;color:var(--page-mute);font-weight:500}
 .guide{font-size:13px;color:var(--page-mute);text-align:center;min-height:1.4em;max-width:30em}
-.offbtn[hidden]{display:inline-block!important;visibility:hidden}
+.offbtn,.offbtn[hidden]{display:none!important}   /* 화면 끄기 버튼은 안 씀 */
 .offbtn{font-size:13px;font-weight:500;color:var(--page-ink);border:1px solid #4a4b52;border-radius:99px;padding:7px 18px;background:#33343a}
 .offbtn:hover{background:#3b3c43}
 
@@ -479,8 +479,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .phone::before{content:"";position:absolute;inset:calc(var(--sw)*.014);border-radius:calc(var(--sw)*.15);background:#050505}
 /* 휴대폰으로 볼 때: 테두리·여백을 줄여서 화면을 크게 */
 @media (max-width: 520px){
-  :root{ --sw:min(calc((100vh - 52px) / 2.2), calc((100vw - 12px) / 1.03), 430px); }
-  @supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 52px) / 2.2), calc((100vw - 12px) / 1.03), 430px); } }
+  :root{ --sw:min(calc((100vh - 14px) / 2.2), calc((100vw - 12px) / 1.03), 430px); }
+  @supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 14px) / 2.2), calc((100vw - 12px) / 1.03), 430px); } }
   .stage{gap:6px;padding-block:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
   .caption{display:none}
   .phone{width:calc(var(--sw)*1.03);height:calc(var(--sw)*2.2);padding:calc(var(--sw)*.015);border-radius:calc(var(--sw)*.14)}
