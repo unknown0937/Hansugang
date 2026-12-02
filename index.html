@@ -477,10 +477,15 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
   background:linear-gradient(145deg,#5d5a55,#2f2d2b 40%,#4b4844 70%,#24221f);
   box-shadow:0 0 0 1px #6d6a65 inset,0 0 0 calc(var(--sw)*.008) #151413 inset,0 30px 60px rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.3)}
 .phone::before{content:"";position:absolute;inset:calc(var(--sw)*.014);border-radius:calc(var(--sw)*.15);background:#050505}
+/* 키보드가 올라왔을 때: 보이는 영역(visualViewport)에 맞춰 폰 세로만 줄임 · 가로는 그대로 */
+html.hsg-kbd-open .stage{position:fixed;left:0;right:0;top:var(--hsg-vv-top,0px);height:var(--hsg-vv-h,100%);min-height:0;justify-content:flex-start;padding-block:4px}
+html.hsg-kbd-open .phone{height:calc(var(--hsg-vv-h,100vh) - 8px)}
+html.hsg-kbd-open .kr-bottom,html.hsg-kbd-open .mr-bottom{padding-bottom:.7em}
+html.hsg-kbd-open .homebar{display:none}
 /* 휴대폰으로 볼 때: 테두리·여백을 줄여서 화면을 크게 */
 @media (max-width: 520px){
-  :root{ --sw:min(calc((100vh - 14px) / 2.2), calc((100vw - 12px) / 1.03), 430px); }
-  @supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 14px) / 2.2), calc((100vw - 12px) / 1.03), 430px); } }
+  :root{ --sw:min(calc((100vh - 8px) / 2.2), calc((100vw - 12px) / 1.03), 430px); }
+  @supports (height:100dvh){ :root{ --sw:min(calc((100dvh - 8px) / 2.2), calc((100vw - 12px) / 1.03), 430px); } }
   .stage{gap:6px;padding-block:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
   .caption{display:none}
   .phone{width:calc(var(--sw)*1.03);height:calc(var(--sw)*2.2);padding:calc(var(--sw)*.015);border-radius:calc(var(--sw)*.14)}
@@ -2102,6 +2107,33 @@ async function unblock() {
   setGuide("한수강 카톡방을 열어보세요");
 }
 
+/* 전송 버튼을 눌러도 키보드가 내려가지 않게 */
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest(".ksend") && document.activeElement && document.activeElement.id === "kIn") e.preventDefault(); });
+
+/* 키보드: 보이는 영역 높이에 맞춰 폰 세로만 줄이기 (scrollTo로 되돌리지 않음) */
+(function () {
+  const vv = window.visualViewport; if (!vv) return;
+  const root = document.documentElement; let base = vv.height, open = false, raf = 0;
+  const typing = () => { const a = document.activeElement; return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.id !== "nameInput"; };
+  function toBottom() { ["kMsgs", "sMsgs"].forEach(id => { const b = document.getElementById(id); if (b) b.scrollTop = b.scrollHeight; }); }
+  function fit() {
+    raf = 0;
+    if (!typing()) base = Math.max(base, vv.height);
+    const now = typing() && vv.height < base - 120;
+    if (now) { root.style.setProperty("--hsg-vv-h", vv.height + "px"); root.style.setProperty("--hsg-vv-top", vv.offsetTop + "px"); }
+    if (now !== open) {
+      open = now; root.classList.toggle("hsg-kbd-open", open);
+      if (!open) { root.style.removeProperty("--hsg-vv-h"); root.style.removeProperty("--hsg-vv-top"); base = vv.height; }
+      requestAnimationFrame(() => requestAnimationFrame(toBottom));
+    } else if (open) toBottom();
+  }
+  const schedule = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  vv.addEventListener("resize", schedule); vv.addEventListener("scroll", schedule);
+  window.addEventListener("orientationchange", () => { base = 0; setTimeout(schedule, 300); });
+  document.addEventListener("focusin", () => setTimeout(schedule, 50));
+  document.addEventListener("focusout", () => setTimeout(schedule, 120));
+})();
+
 /* 수강이가 토스로 돈 보내기 */
 async function sendMoney(kind) {
   const M = DATA.toss.send, k = M[kind];
@@ -2143,10 +2175,20 @@ function chatReply(text) {
   let c = pick(pool); if (pool.length > 1 && c.join() === lastReply) c = pool.find(x => x.join() !== lastReply);
   lastReply = c.join(); return c;
 }
+const IME = { composing: false, last: "", lastAt: 0 };
+document.addEventListener("compositionstart", e => { if (e.target.id === "kIn") IME.composing = true; });
+document.addEventListener("compositionend", e => {
+  if (e.target.id !== "kIn") return;
+  IME.composing = false;
+  // 보낸 직후에 조합이 끝나며 마지막 글자가 다시 들어오면 지움
+  if (Date.now() - IME.lastAt < 600 && e.target.value && IME.last.endsWith(e.target.value.trim())) e.target.value = "";
+});
 function sendKakao() {
   const inp = $("#kIn"); if (!inp) return;
   if (inp.disabled) return;
   const text = inp.value.trim(); if (!text) return;
+  if (Date.now() - IME.lastAt < 600 && IME.last.endsWith(text) && text.length < IME.last.length) { inp.value = ""; return; }   // "자기야" 뒤 "야" 중복 방지
+  IME.last = text; IME.lastAt = Date.now();
   inp.value = "";
   const id = S.params.id;
   if (S.plusOpen) { S.plusOpen = false; renderKBottom(); }
@@ -2166,7 +2208,10 @@ function sendKakao() {
   partnerSays(chatReply(text), 0, undefined, stage() === "going");
 }
 document.addEventListener("keydown", e => {
-  if (e.target && e.target.id === "kIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); sendKakao(); }
+  if (e.target && e.target.id === "kIn" && e.key === "Enter") {
+    if (e.isComposing || e.keyCode === 229 || IME.composing) return;   // 한글 조합 중 엔터는 무시
+    e.preventDefault(); sendKakao();
+  }
 });
 
 /* ───────── 화면 끄기 ───────── */
